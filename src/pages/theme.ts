@@ -86,6 +86,13 @@ export const getTheme = (mode: PaletteMode) => {
 		mode === 'dark' ? themeDark : themeLight;
 	theme = createTheme(theme, {
 		components: {
+			// Tooltips should only be kept open by hovering the element they
+			// are attached to — not by hovering the tooltip bubble itself.
+			MuiTooltip: {
+				defaultProps: {
+					disableInteractive: true,
+				},
+			},
 			MuiInputLabel: {
 				styleOverrides: {
 					root: {

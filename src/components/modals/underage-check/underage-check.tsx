@@ -14,7 +14,8 @@ const Modal = (
 ) => {
 	const navigate = useNavigate();
 
-	const closeModal = () => {
+	// User confirmed they are 18+ — remember it and let them in.
+	const onAdult = () => {
 		sessionStorageSet('underage', 'false');
 		localStorageSet('ageChecked', 'true');
 		window.dispatchEvent(
@@ -22,7 +23,8 @@ const Modal = (
 		);
 	};
 
-	const isUnderage = () => {
+	// User said they are not 18+ — send them to the safe place.
+	const onMinor = () => {
 		sessionStorageSet('underage', 'true');
 		window.dispatchEvent(
 			changeModals({ [name]: null }),
@@ -41,14 +43,12 @@ const Modal = (
 			<ModalUnderageCheckStyle>
 				<div className="underage-check-container">
 					<span>
-						Are you under the age of 18?
+						Are you 18 years of age or older?
 					</span>
 				</div>
 				<div className="underage-check-buttons">
-					<Button onClick={closeModal}>No</Button>
-					<Button onClick={isUnderage}>
-						Yes
-					</Button>
+					<Button onClick={onMinor}>No</Button>
+					<Button onClick={onAdult}>Yes</Button>
 				</div>
 			</ModalUnderageCheckStyle>
 		</ModalLayout>

@@ -17,30 +17,45 @@ const CopyButton = (
 		iconButtonProps,
 		icon,
 		data,
+		interactive = false,
 	} = props;
 
-	const [titleText, setTitleText] =
-		React.useState(
-			props?.tooltipProps?.title || 'copy',
-		);
+	const idleLabel = tooltipProps?.title || 'copy';
+	const [copied, setCopied] =
+		React.useState(false);
+	const timeoutRef = React.useRef<number | null>(
+		null,
+	);
+
+	React.useEffect(
+		() => () => {
+			if (timeoutRef.current !== null)
+				window.clearTimeout(timeoutRef.current);
+		},
+		[],
+	);
 
 	const handleCopy = () => {
-		copyToClipboard(data);
-		setTitleText('copied');
-		setTimeout(() => {
-			setTitleText(
-				props?.tooltipProps?.title || 'copy',
-			);
-		}, 2000);
+		if (!copyToClipboard(data)) return;
+
+		setCopied(true);
+		if (timeoutRef.current !== null)
+			window.clearTimeout(timeoutRef.current);
+		timeoutRef.current = window.setTimeout(
+			() => setCopied(false),
+			2000,
+		);
 	};
 
 	return (
 		<CopyButtonStyle className="copy-button">
 			<Tooltip
 				arrow
-				title={titleText}
 				placement="right"
 				{...tooltipProps}
+				disableFocusListener
+				disableInteractive={!interactive}
+				title={copied ? 'Copied!' : idleLabel}
 			>
 				<IconButton
 					className="copy-icon-btn"
@@ -61,6 +76,8 @@ export { CopyButton };
 export namespace NCopyButton {
 	export interface IProps {
 		data: string;
+		/** Let hovering the tooltip itself keep it open. Default false. */
+		interactive?: boolean;
 		tooltipProps?: Partial<TooltipProps>;
 		iconButtonProps?: IconButtonProps;
 		icon?: JSX.Element;

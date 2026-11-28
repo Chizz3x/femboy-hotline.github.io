@@ -1,6 +1,5 @@
 import {
 	Avatar,
-	Popover,
 	PopoverProps,
 	Tooltip,
 } from '@mui/material';
@@ -10,6 +9,7 @@ import styled from 'styled-components';
 import dayjs from 'dayjs';
 import buildRoute from '../../utils/build-route';
 import { ROUTES } from '../../routes';
+import PopoverBase from '../popover-base';
 import IconDiscord from '../icons/icon-discord';
 import { CopyButton } from '../copy-button';
 import { USER_ROLE } from '../../const';
@@ -168,14 +168,8 @@ export namespace NUserCard {
 	}
 }
 
-const UserCardStyle = styled(Popover)`
+const UserCardStyle = styled(PopoverBase)`
 	.MuiPopover-paper {
-		border-radius: 10px;
-		margin: 5px;
-		max-width: 250px;
-		width: 100%;
-		display: flex;
-		flex-direction: column;
 		.top-content {
 			display: flex;
 			flex-direction: column;

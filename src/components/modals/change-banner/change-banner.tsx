@@ -4,10 +4,14 @@ import useAxios from 'axios-hooks';
 import { Button } from '@mui/material';
 import { StatusCodes } from 'http-status-codes';
 import { toast } from 'react-toastify';
+import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 import { changeModals, NModals } from '../modals';
 import { ModalLayout } from '../layout';
 import classes from '../../../utils/classes';
-import { API_ROUTES } from '../../../routes';
+import {
+	API_ROUTES,
+	CLOUDINARY_API_ROUTES,
+} from '../../../routes';
 import { getUniqueId } from '../../../scripts/unique-id-manager';
 import { Auth } from '../../../utils/auth';
 import {
@@ -15,6 +19,8 @@ import {
 	useSelector,
 } from '../../../store/store';
 import { fetchUser } from '../../../store/slices/user';
+import buildApiRoute from '../../../utils/build-api-route';
+import checkUpload from '../../../utils/check-upload';
 
 const defaultImage = 'astolfo-1.png';
 const images: NModalChangeBanner.IImage[] = [
@@ -43,6 +49,9 @@ const Modal = (
 		);
 	const [currentImage, setCurrentImage] =
 		React.useState<string | null>(null);
+	const [custom, setCustom] = React.useState<
+		string | null
+	>(null);
 
 	const [, userChangeBanner] = useAxios(
 		{
@@ -56,6 +65,14 @@ const Modal = (
 		image: NModalChangeBanner.IImage,
 	) => {
 		setSelected(image);
+	};
+
+	const uploadCustom = () => {
+		window.dispatchEvent(
+			changeModals({
+				ModalUploadBanner: { open: true },
+			}),
+		);
 	};
 
 	const handleSave = async () => {
@@ -85,15 +102,53 @@ const Modal = (
 		}
 	};
 
+	const handleStates = async () => {
+		if (user?.banner) {
+			setSelected(
+				images.find(
+					(f) => f.fileName === user?.banner,
+				) || null,
+			);
+			setCurrentImage(user?.banner);
+			setCustom(null);
+		} else if (user?.banner_custom) {
+			const imagePath = buildApiRoute(
+				CLOUDINARY_API_ROUTES.getUpload,
+				{
+					folder: `banners`,
+					name: `${user?._id}_${user?.banner_custom}.webp`,
+				},
+			);
+			const uploadedImage = await checkUpload(
+				imagePath,
+			);
+
+			if (uploadedImage) {
+				setSelected(null);
+				setCurrentImage(null);
+				setCustom(imagePath);
+			} else {
+				setSelected(
+					images.find(
+						(f) => f.fileName === defaultImage,
+					) || null,
+				);
+				setCurrentImage(defaultImage);
+				setCustom(null);
+			}
+		} else {
+			setSelected(
+				images.find(
+					(f) => f.fileName === defaultImage,
+				) || null,
+			);
+			setCurrentImage(defaultImage);
+			setCustom(null);
+		}
+	};
+
 	React.useEffect(() => {
-		setSelected(
-			images.find(
-				(f) =>
-					f.fileName ===
-					(user?.banner || defaultImage),
-			) || null,
-		);
-		setCurrentImage(user?.banner || defaultImage);
+		handleStates();
 	}, []);
 
 	return (
@@ -124,6 +179,40 @@ const Modal = (
 							/>
 						</div>
 					))}
+					<div
+						className={classes(
+							'image-box',
+							'image-box-custom',
+							custom && !loading
+								? 'uploaded'
+								: '',
+						)}
+						onClick={() => uploadCustom()}
+					>
+						<div
+							className={classes(
+								'choose-image',
+								custom
+									? 'choose-image-uploaded'
+									: '',
+							)}
+						>
+							<PhotoCameraIcon />
+							<span>
+								{custom && !loading
+									? 'Change'
+									: 'Upload'}
+							</span>
+						</div>
+						{custom ? (
+							<div
+								className="image"
+								style={{
+									backgroundImage: `url(${custom})`,
+								}}
+							/>
+						) : null}
+					</div>
 				</div>
 				<div className="modal-footer">
 					<Button
@@ -177,6 +266,17 @@ const ModalChangeBannerStyle = styled.div`
 			position: relative;
 			border: 3px solid transparent;
 			border-radius: 3px;
+			.choose-image {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				flex-direction: column;
+				width: 100%;
+				height: 100%;
+				font-size: 12px;
+				background-color: ${({ theme }) =>
+					theme?.palette?.background?.default};
+			}
 			&.selected {
 				border-color: ${({ theme }) =>
 					theme?.palette?.primary?.light};
@@ -188,6 +288,23 @@ const ModalChangeBannerStyle = styled.div`
 				background-repeat: no-repeat;
 				background-size: cover;
 				border-radius: 3px;
+			}
+		}
+		.image-box-custom {
+			position: relative;
+			height: 76px;
+			&.uploaded {
+				.choose-image {
+					opacity: 0;
+					&:hover {
+						opacity: 0.8;
+					}
+				}
+			}
+			.choose-image {
+				position: absolute;
+				top: 0;
+				left: 0;
 			}
 		}
 	}

@@ -25,6 +25,7 @@ import ForumPostNew from './forum-post-new';
 import SafePlace from './safe-place';
 import ChangeEmail from './change-email';
 import Notifs from './notifs';
+import Community from './community';
 
 export const PAGES: RouteProps[] = [
 	{
@@ -216,6 +217,14 @@ export const PAGES: RouteProps[] = [
 		element: (
 			<Layout>
 				<Notifs />
+			</Layout>
+		),
+	},
+	{
+		path: ROUTES.community,
+		element: (
+			<Layout>
+				<Community />
 			</Layout>
 		),
 	},

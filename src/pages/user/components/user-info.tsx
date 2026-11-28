@@ -158,6 +158,7 @@ const UserInfo = (props: NUserInfo.IProps) => {
 			)}
 		>
 			<div className="user-info-left">
+				<h3>Profile info</h3>
 				{editMode ? (
 					<form onSubmit={onSubmit}>
 						<table>
@@ -430,6 +431,9 @@ const UserInfoStyle = styled.div`
 	display: flex;
 	justify-content: space-between;
 	.user-info-left {
+		> h3 {
+			margin-bottom: 15px;
+		}
 		table {
 			max-width: 300px;
 			text-align: left;

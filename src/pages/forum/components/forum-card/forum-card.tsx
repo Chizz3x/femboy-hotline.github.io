@@ -30,6 +30,38 @@ import getUserPicture from '../../../../utils/get-user-picture';
 import IconFemboyhotline from '../../../../components/icons/icon-femboyhotline';
 import { UserCard } from '../../../../components/user-card';
 
+const OverflowTooltip = ({
+	text,
+}: {
+	text: string;
+}) => {
+	const ref = React.useRef<HTMLSpanElement>(null);
+	const [overflowing, setOverflowing] =
+		React.useState(false);
+
+	React.useEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+		setOverflowing(
+			el.scrollWidth > el.clientWidth,
+		);
+	}, [text]);
+
+	const name = (
+		<span className="forum-author-name" ref={ref}>
+			{text}
+		</span>
+	);
+
+	if (!overflowing || !text) return name;
+
+	return (
+		<Tooltip title={text} placement="top" arrow>
+			{name}
+		</Tooltip>
+	);
+};
+
 const ForumAuthor = (
 	props: NForumCard.IForumAuthorProps,
 ) => {
@@ -54,13 +86,15 @@ const ForumAuthor = (
 			/>
 			<div className="forum-author-details">
 				<div className="forum-author-details-top">
-					<span className="forum-author-name">
-						{forum?.anonymous ? (
+					{forum?.anonymous ? (
+						<span className="forum-author-name">
 							<AnonymousTag />
-						) : (
-							forum?.author?.username
-						)}
-					</span>
+						</span>
+					) : (
+						<OverflowTooltip
+							text={forum?.author?.username}
+						/>
+					)}
 				</div>
 				{forum?.author?.role ===
 				USER_ROLE.OWNER ? (
@@ -330,9 +364,11 @@ const ForumCardStyle = styled.div`
 	.forum-author {
 		display: flex;
 		align-items: center;
+		min-width: 0;
 		.forum-author-inner {
 			display: flex;
 			align-items: center;
+			min-width: 0;
 		}
 		.forum-author-details {
 			margin-left: 7px;
@@ -340,7 +376,17 @@ const ForumCardStyle = styled.div`
 			align-items: flex-start;
 			row-gap: 3px;
 			column-gap: 5px;
+			min-width: 0;
+			.forum-author-details-top {
+				min-width: 0;
+				overflow: hidden;
+			}
 			.forum-author-name {
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				max-width: 140px;
 				color: ${({ theme }) =>
 					theme?.palette?.text?.secondary};
 			}

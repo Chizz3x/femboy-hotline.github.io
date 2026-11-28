@@ -120,6 +120,10 @@ const Modal = (
 				'public_id',
 				uploadRequestData?.public_id,
 			);
+			formData.append(
+				'upload_preset',
+				uploadRequestData?.upload_preset,
+			);
 			await uploadPicture({
 				data: formData,
 			});

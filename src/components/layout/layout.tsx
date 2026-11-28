@@ -141,12 +141,17 @@ const Layout = (props: NLayout.IProps) => {
 					!isMaybeUnderage ? (
 						<Header />
 					) : null}
-					{children}
-					{showFooter &&
-					!isUnderage &&
-					!isMaybeUnderage ? (
-						<Footer />
-					) : null}
+					{/* Scroller for page content, kept separate from the header so
+					    collapsing the header can never change this element's
+					    scroll geometry (which caused scroll-position jitter). */}
+					<LayoutContentStyle id="content-scroller">
+						{children}
+						{showFooter &&
+						!isUnderage &&
+						!isMaybeUnderage ? (
+							<Footer />
+						) : null}
+					</LayoutContentStyle>
 				</>
 			) : null}
 		</LayoutStyle>
@@ -168,10 +173,19 @@ const LayoutStyle = styled.div`
 	height: 100vh;
 	width: 100vw;
 	display: flex;
-	overflow-x: hidden;
+	overflow: hidden;
 	flex-direction: column;
 
 	@function hexToRGB($hex) {
 		@return red($hex), green($hex), blue($hex);
 	}
+`;
+
+const LayoutContentStyle = styled.div`
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	overflow-x: hidden;
 `;

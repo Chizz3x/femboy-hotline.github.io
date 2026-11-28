@@ -35,10 +35,13 @@ import { Auth } from '../../../utils/auth';
 import { getUniqueId } from '../../../scripts/unique-id-manager';
 import { InfoHover } from '../../info-hover';
 import IconDiscord from '../../icons/icon-discord';
+import IconTelegram from '../../icons/icon-telegram';
+import TelegramLoginButton from '../../telegram-login-button';
 import {
 	DISCORD_AUTH_REDIRECT,
 	DISCORD_AUTH_SCOPE,
 	DISCORD_CLIENT_ID,
+	TELEGRAM_BOT_NAME,
 } from '../../../const';
 import {
 	useDispatch,
@@ -126,7 +129,9 @@ const Modal = (
 		},
 	);
 
-	const doConnect = (type: 'discord') => {
+	const doConnect = (
+		type: 'discord' | 'telegram',
+	) => {
 		switch (type) {
 			case 'discord': {
 				window.location.href = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=code&redirect_uri=${DISCORD_AUTH_REDIRECT}&scope=${DISCORD_AUTH_SCOPE}&state=${getUniqueId()}`;
@@ -137,14 +142,34 @@ const Modal = (
 		}
 	};
 
+	// Telegram has no OAuth2 — it hands back a signed payload from its Login
+	// Widget, which we forward to the backend for HMAC verification.
 	const doDisconnect = async (
-		type: 'discord',
+		type: 'discord' | 'telegram',
 	) => {
 		switch (type) {
 			case 'discord': {
 				try {
 					await axios.post(
 						API_ROUTES.authDiscordDisconnect,
+						undefined,
+						{
+							headers: {
+								Authorization: `Bearer ${Auth.getToken()}`,
+								uniqueId: getUniqueId(),
+							},
+						},
+					);
+				} catch (err) {
+					console.error('Something went wrong');
+				}
+				dispatch(fetchUser());
+				break;
+			}
+			case 'telegram': {
+				try {
+					await axios.post(
+						API_ROUTES.authTelegramDisconnect,
 						undefined,
 						{
 							headers: {
@@ -319,6 +344,37 @@ const Modal = (
 											disabled={!user?.discord}
 											onClick={() =>
 												doDisconnect('discord')
+											}
+										>
+											Disconnect
+										</Button>
+									</div>
+								</div>
+								<div className="connection-row">
+									<h4>
+										<IconTelegram /> Telegram
+										{user?.telegram ? (
+											<span className="user-discord-username">
+												@
+												{user?.telegram
+													?.username ||
+													user?.telegram
+														?.first_name}
+											</span>
+										) : null}
+									</h4>
+									<div className="connection-row-buttons">
+										{/* Telegram requires a real user click on its own iframe:
+										    it is cross-origin (contentDocument is null) and a
+										    script-initiated click is not a user gesture, so the
+										    OAuth popup would be blocked, so Telegram's own button
+										    is shown and must be clicked directly. */}
+										<TelegramLoginButton />
+										<Button
+											size="small"
+											disabled={!user?.telegram}
+											onClick={() =>
+												doDisconnect('telegram')
 											}
 										>
 											Disconnect

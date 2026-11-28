@@ -152,6 +152,7 @@ const ModalLayoutStyle = styled.div<{
 			`width: ${props?.['data-width']};`}
 
 		> .header {
+			z-index: 9;
 			padding: 10px 0;
 			display: ${(props) =>
 				props?.['data-showheader']

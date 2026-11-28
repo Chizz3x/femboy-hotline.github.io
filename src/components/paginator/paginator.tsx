@@ -10,6 +10,7 @@ import classes from '../../utils/classes';
 
 const Paginator = (props: NPaginator.IProps) => {
 	const {
+		doScroll = true,
 		props: innerProps,
 		paginationProps,
 		...rest
@@ -24,6 +25,17 @@ const Paginator = (props: NPaginator.IProps) => {
 
 	if (autoHide && pageCount < 2) return null;
 
+	const pageChange = () => {
+		const root = document.getElementById(
+			'content-scroller',
+		);
+		if (root)
+			root.scrollTo({
+				top: 0,
+				behavior: 'smooth',
+			});
+	};
+
 	return (
 		<PaginatorStyle
 			{...rest}
@@ -37,6 +49,15 @@ const Paginator = (props: NPaginator.IProps) => {
 				count={pageCount || 0}
 				siblingCount={0}
 				boundaryCount={1}
+				onChange={(event, page) => {
+					paginationProps?.onChange?.(
+						event,
+						page,
+					);
+					if (doScroll) {
+						pageChange();
+					}
+				}}
 			/>
 		</PaginatorStyle>
 	);
@@ -47,6 +68,7 @@ export { Paginator };
 export namespace NPaginator {
 	export interface IProps
 		extends ComponentPropsWithRef<'div'> {
+		doScroll?: boolean;
 		props: {
 			total: number;
 			perPage: number;

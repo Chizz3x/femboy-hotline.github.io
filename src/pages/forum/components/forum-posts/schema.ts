@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { NForum } from './Forum';
+import { NForumPosts } from './forum-posts';
 
 export const sortOptions = [
 	{
@@ -19,8 +19,8 @@ export const filterPrivateOptions = [
 ];
 
 export default () => {
-	return yup.object<NForum.IForm>({
-		text: yup.string().trim(),
+	return yup.object<NForumPosts.IForm>({
+		search: yup.string().trim(),
 		sortBy: yup
 			.mixed()
 			.oneOf(sortOptions.map((o) => o.value)),

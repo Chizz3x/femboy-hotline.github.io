@@ -57,6 +57,9 @@ const Header = () => {
 		React.useState('');
 	const [mobileMenuAnchor, setMobileMenuAnchor] =
 		React.useState<null | HTMLElement>(null);
+	// Mobile only: hide the brand row once the user scrolls a little way down.
+	const [condensed, setCondensed] =
+		React.useState(false);
 
 	const linkExclusions = user
 		? ['goRegister', 'goLogin']
@@ -202,8 +205,47 @@ const Header = () => {
 		}
 	}, [location.pathname]);
 
+	React.useEffect(() => {
+		// The header sits outside #content-scroller, so changing its height no
+		// longer affects scroll geometry — no clamping, no jitter.
+		const scroller = document.getElementById(
+			'content-scroller',
+		);
+		if (!scroller) return undefined;
+
+		const CONDENSE_AT = 120;
+		const EXPAND_AT = 40;
+
+		const onScroll = () => {
+			const y = scroller.scrollTop;
+			setCondensed((prev) => {
+				if (!prev && y > CONDENSE_AT) return true;
+				if (prev && y < EXPAND_AT) return false;
+				return prev;
+			});
+		};
+
+		onScroll();
+		scroller.addEventListener(
+			'scroll',
+			onScroll,
+			{
+				passive: true,
+			},
+		);
+
+		return () =>
+			scroller.removeEventListener(
+				'scroll',
+				onScroll,
+			);
+	}, []);
+
 	return (
-		<HeaderStyle id="root-header">
+		<HeaderStyle
+			id="root-header"
+			$condensed={condensed}
+		>
 			{/* {authed && userData ? (
 				<div
 					className={classes(
@@ -233,18 +275,33 @@ const Header = () => {
 				</div>
 			) : null} */}
 			<div className="container container-left">
-				<Link to={ROUTES.home}>
-					<div className="container-parts">
+				{!(isTablet && condensed) ? (
+					<Link to={ROUTES.home}>
+						<div className="container-parts">
+							<img
+								alt="favicon"
+								className="icon"
+								src="/favicon.png"
+							/>
+							<div className="tab tab-main">
+								<i>Femboy Hotline</i>
+							</div>
+						</div>
+					</Link>
+				) : null}
+				{isTablet && condensed ? (
+					<Link
+						to={ROUTES.home}
+						className="header-brand-compact"
+						aria-label="Femboy Hotline"
+					>
 						<img
-							alt="favicon"
+							alt="Femboy Hotline"
 							className="icon"
 							src="/favicon.png"
 						/>
-						<div className="tab tab-main">
-							<i>Femboy Hotline</i>
-						</div>
-					</div>
-				</Link>
+					</Link>
+				) : null}
 				<div className="container-parts menu-info">
 					<span className="call-text">
 						<span>Call us today!</span>
@@ -562,7 +619,9 @@ const MenuStyle = styled(Menu)`
 	}
 `;
 
-const HeaderStyle = styled.div`
+const HeaderStyle = styled.div<{
+	$condensed: boolean;
+}>`
 	max-width: 100%;
 	box-shadow: 0 0 5px var(--c-p);
 	background-color: ${({ theme }) =>
@@ -740,6 +799,56 @@ const HeaderStyle = styled.div`
 
 	${CSSMediaSize.tablet} {
 		flex-direction: column;
+
+		/* Brand lives in its own block row, so collapsing it cannot disturb the
+		   controls row below (no flex gaps, no scroll clamping — the header is
+		   outside #content-scroller). */
+		.header-brand-row {
+			overflow: hidden;
+			max-height: 300px;
+			transition: max-height 0.2s ease;
+			display: flex;
+			justify-content: center;
+		}
+
+		/* Sits outside .header-brand-row so it survives the collapse. */
+		.header-brand-compact {
+			display: flex;
+			align-items: center;
+			flex: 0 0 auto;
+
+			.icon {
+				height: 40px;
+				margin: 0 !important;
+			}
+		}
+
+		/* Condensed: the brand row is gone, so lay the remaining children out
+		   as one row — compact logo on the left, then the phone block. */
+		${({ $condensed }) =>
+			$condensed &&
+			`
+		/* Two classes to outrank the pc_small container-left column rule. */
+		.container.container-left {
+				flex-direction: row;
+				align-items: center;
+				justify-content: flex-start;
+				column-gap: 12px;
+				width: 100%;
+
+				.menu-info {
+					align-self: center;
+				}
+			}
+		`}
+
+		${({ $condensed }) =>
+			$condensed &&
+			`
+		.header-brand-row {
+				max-height: 0;
+			}
+		`}
 		.container {
 			flex-direction: column;
 			.container-parts {
@@ -769,7 +878,12 @@ const HeaderStyle = styled.div`
 		}
 	}
 
-	${CSSMediaSize.pc_small} {
+	/* Desktop-ish widths only. Above the mobile breakpoint, so it cannot fight
+	   the condensed mobile row layout. */
+	${({ $condensed }) =>
+		$condensed
+			? ''
+			: `${CSSMediaSize.pc_small} {
 		.container.container-left {
 			flex-direction: column;
 			.menu-info {
@@ -777,5 +891,5 @@ const HeaderStyle = styled.div`
 				align-self: flex-start;
 			}
 		}
-	}
+	}`}
 `;

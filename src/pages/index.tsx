@@ -55,7 +55,7 @@ const Index = () => {
 
 	React.useEffect(() => {
 		document
-			.getElementById('root-container')
+			.getElementById('content-scroller')
 			?.scrollTo(0, 0);
 	}, [location.pathname]);
 

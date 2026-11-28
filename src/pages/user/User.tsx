@@ -3,7 +3,7 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import useAxios from 'axios-hooks';
 import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
-import { Skeleton, Tooltip } from '@mui/material';
+import { Skeleton } from '@mui/material';
 import { API_ROUTES } from '../../routes';
 import {
 	CSSMediaSize,
@@ -12,16 +12,19 @@ import {
 import { changeModals } from '../../components/modals/modals';
 import buildApiRoute from '../../utils/build-api-route';
 import UserInfo from './components/user-info';
+import UserCardSection from './components/user-card-section';
 import getUserPicture from '../../utils/get-user-picture';
 import IconDiscord from '../../components/icons/icon-discord';
+import IconTelegram from '../../components/icons/icon-telegram';
+import SocialIcon from '../../components/social-icon';
+import UserBadges from '../../components/user-badges';
 import AdminControls from './components/admin-controls';
-import { CopyButton } from '../../components/copy-button';
-import IconFemboyhotline from '../../components/icons/icon-femboyhotline';
 import UserPosts from './components/user-posts';
 import UserComments from './components/user-comments';
 import { UserCard } from '../../components/user-card';
 import { useSelector } from '../../store/store';
 import roleCheck from '../../utils/role-check';
+import getUserBanner from '../../utils/get-user-banner';
 
 const User = () => {
 	const params = useParams();
@@ -98,10 +101,9 @@ const User = () => {
 						<div
 							className="banner"
 							style={{
-								backgroundImage: `url('/img/banners/${
-									userViewed?.banner ||
-									'astolfo-1.png'
-								}')`,
+								backgroundImage: `url('${getUserBanner(
+									userViewed,
+								)}')`,
 							}}
 						/>
 					)}
@@ -157,34 +159,42 @@ const User = () => {
 										user: userViewed,
 									}}
 								/>
-								{userViewed?.role ===
-								USER_ROLE.OWNER ? (
-									<Tooltip
-										placement="top"
-										arrow
-										title="Owner"
-									>
-										<span>
-											<IconFemboyhotline />
-										</span>
-									</Tooltip>
-								) : null}
-								{userViewed?.discord ? (
-									<span className="user-discord">
-										<IconDiscord />
-										{
-											userViewed?.discord
-												?.username
-										}
-										<CopyButton
-											data={
-												userViewed?.discord
-													?.username
-											}
-										/>
-									</span>
-								) : null}
+								<UserBadges user={userViewed} />
 							</div>
+							{/* Connected socials: icon only, click copies, hover shows details. */}
+							{(userViewed?.discord &&
+								!userViewed?.discord?.hidden) ||
+							(userViewed?.telegram &&
+								!userViewed?.telegram?.hidden) ? (
+								<div className="profile-socials">
+									{userViewed?.discord &&
+									!userViewed?.discord?.hidden ? (
+										<SocialIcon
+											platform="Discord"
+											handle={
+												userViewed.discord
+													.username
+											}
+											icon={<IconDiscord />}
+										/>
+									) : null}
+									{userViewed?.telegram &&
+									!userViewed?.telegram
+										?.hidden ? (
+										<SocialIcon
+											platform="Telegram"
+											handle={
+												userViewed.telegram
+													.username ||
+												userViewed.telegram
+													.first_name
+											}
+											icon={<IconTelegram />}
+											handlePrefix="@"
+										/>
+									) : null}
+								</div>
+							) : null}
 						</div>
 					</div>
 				</div>
@@ -196,6 +206,9 @@ const User = () => {
 			) : null}
 			<div className="user-content">
 				<UserInfo user={userViewed} isMe={isMe} />
+				{isMe ? (
+					<UserCardSection isMe={isMe} />
+				) : null}
 			</div>
 			<div className="user-social-activity">
 				<UserPosts
@@ -329,14 +342,15 @@ const UserStyle = styled.div`
 					> *:not(:last-child) {
 						margin-right: 10px;
 					}
-					.user-discord {
-						font-size: 14px;
-						display: inline-flex;
-						align-items: center;
-						column-gap: 5px;
-						color: ${({ theme }) =>
-							theme?.palette?.text?.secondary};
-					}
+				}
+				.profile-socials {
+					display: inline-flex;
+					align-items: center;
+					column-gap: 10px;
+					margin-top: 4px;
+					font-size: 16px;
+					color: ${({ theme }) =>
+						theme?.palette?.text?.secondary};
 				}
 			}
 		}
@@ -346,6 +360,12 @@ const UserStyle = styled.div`
 		display: flex;
 		justify-content: space-evenly;
 		column-gap: 10px;
+	}
+
+	.user-content {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 
 	.user-content,

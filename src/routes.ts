@@ -28,6 +28,7 @@ export const ROUTES = {
 	safePlace: '/safe-place',
 	changeEmail: '/change-email',
 	notifs: '/notifs',
+	community: '/community',
 };
 
 export const API_ROUTES = {
@@ -48,6 +49,7 @@ export const API_ROUTES = {
 	changePicture: `${API_URL}/user/change-picture`,
 	requestUploadPicture: `${API_URL}/user/request-upload-picture`,
 	changeBanner: `${API_URL}/user/change-banner`,
+	requestUploadBanner: `${API_URL}/user/request-upload-banner`,
 	// changeUsername: `${API_URL}/user/change-username`,
 	userPosts: `${API_URL}/user/:id/posts`,
 	userComments: `${API_URL}/user/:id/comments`,
@@ -63,6 +65,8 @@ export const API_ROUTES = {
 	forumCommentEdit: `${API_URL}/forum/:post_id/comments/:commentId/edit`,
 	authDiscordCallback: `${API_URL}/auth/discord/callback`,
 	authDiscordDisconnect: `${API_URL}/auth/discord/disconnect`,
+	authTelegramConnect: `${API_URL}/auth/telegram/connect`,
+	authTelegramDisconnect: `${API_URL}/auth/telegram/disconnect`,
 	getNotifs: `${API_URL}/notifs`,
 	getUnreadCount: `${API_URL}/notifs/unread-count`,
 	readNotifs: `${API_URL}/notifs/read`,
@@ -73,6 +77,11 @@ export const API_ROUTES = {
 	adminBan: `${API_URL}/admin/ban`,
 	adminUnban: `${API_URL}/admin/unban`,
 	adminDeletePost: `${API_URL}/admin/forum/:post_id/delete`,
+	usersSearch: `${API_URL}/user/search`,
+	cards: `${API_URL}/cards`,
+	cardsMe: `${API_URL}/cards/me`,
+	cardsMePublish: `${API_URL}/cards/me/publish`,
+	cardsMeClear: `${API_URL}/cards/me/clear`,
 
 	// Auth
 	authPusher: `${API_URL}/auth/pusher`,

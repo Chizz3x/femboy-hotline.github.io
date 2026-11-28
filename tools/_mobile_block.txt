@@ -1,0 +1,80 @@
+					{isTablet ? (
+						<div className="mobile-menu">
+							{user ? <NotifMenu /> : null}
+							<IconButton
+								id="mobile-menu"
+								onClick={toggleMobileMenu}
+							>
+								{user || userDataLoading ? (
+									<Badge
+										overlap="circular"
+										anchorOrigin={{
+											vertical: 'bottom',
+											horizontal: 'right',
+										}}
+										badgeContent={
+											<MenuIcon
+												className="menu-icon-on-avatar"
+												sx={{
+													fill: theme?.palette
+														?.text?.primary,
+													padding: '3px',
+													height: '18px',
+													width: '18px',
+												}}
+											/>
+										}
+									>
+										{userDataLoading ? (
+											<Skeleton
+												variant="circular"
+												width={40}
+												height={40}
+											/>
+										) : (
+											<Avatar
+												alt={user.username}
+												src={getUserPicture(user)}
+											/>
+										)}
+									</Badge>
+								) : (
+									<MenuIcon
+										sx={{
+											fill: theme?.palette?.text
+												?.primary,
+										}}
+									/>
+								)}
+							</IconButton>
+							<MenuStyle
+								disablePortal
+								anchorOrigin={{
+									horizontal: 'right',
+									vertical: 'bottom',
+								}}
+								transformOrigin={{
+									horizontal: 'right',
+									vertical: 'top',
+								}}
+								MenuListProps={{
+									'aria-labelledby':
+										'mobile-menu',
+								}}
+								anchorEl={mobileMenuAnchor}
+								open={!!mobileMenuAnchor}
+								onClose={() => toggleMobileMenu()}
+								// PaperProps={{
+								//  style: {
+								//    maxHeight: ITEM_HEIGHT * 4.5,
+								//    width: "20ch",
+								//  },
+								// }}
+							>
+								{renderMenuItems([
+									...links,
+									...moreLinks,
+								])}
+							</MenuStyle>
+						</div>
+					) : null}

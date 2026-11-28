@@ -108,20 +108,27 @@ export const DONATION: {
 
 export const EMAIL = 'femboy.fellaboy@gmail.com';
 
-export const GRECAPTCHA_ID = IS_DEV
-	? '6Lcq0YgqAAAAAC9Bo4gvD5dGCEyrSx9djpuA4_A-'
-	: '6LcuP4UqAAAAAEpcSqmbp2bV6GOcyFL_DpSc9Dks';
+// Public identifiers only — safe to ship in the client bundle. Values come from
+// env per environment (dev: .env.local, prod: .env.production.local). No code
+// fallbacks: a missing var is a configuration error we want to surface.
+export const GRECAPTCHA_ID =
+	process.env.REACT_APP_GRECAPTCHA_ID || '';
 
 export const API_URL =
 	IS_DEV && !PROD_API
-		? 'http://localhost:3001'
+		? 'http://local.api.femboy-hotline.com:3001'
 		: 'https://api.femboy-hotline.com';
 
-export const CLOUDINARY_NAME = 'dqye0bas9';
-export const CLOUDINARY_KEY = '158377647424629';
+export const CLOUDINARY_NAME =
+	process.env.REACT_APP_CLOUDINARY_NAME || '';
+export const CLOUDINARY_KEY =
+	process.env.REACT_APP_CLOUDINARY_KEY || '';
 
+// Public identifiers — safe to ship in the bundle. Read from env so each
+// environment picks its own dev or prod app (dev: .env.local,
+// prod: .env.production.local).
 export const DISCORD_CLIENT_ID =
-	'1416115227765768355';
+	process.env.REACT_APP_DISCORD_CLIENT_ID || '';
 export const DISCORD_AUTH_SCOPE =
 	encodeURIComponent('identify');
 export const DISCORD_AUTH_REDIRECT =
@@ -131,12 +138,16 @@ export const DISCORD_AUTH_REDIRECT =
 
 export const PHONE_NUMBER = '248-434-5508';
 
-export const PUSHER_KEY = IS_DEV
-	? 'f8195408ebd979c61a64'
-	: 'f5fb47e8a2f53efe93e5';
-export const PUSHER_CLUSTER = IS_DEV
-	? 'eu'
-	: 'eu';
+// Telegram bot USERNAME (without the @) — not the display name. Must end in
+// "Bot". Used by the Login Widget as data-telegram-login. Same env-driven
+// approach as DISCORD_CLIENT_ID.
+export const TELEGRAM_BOT_NAME =
+	process.env.REACT_APP_TELEGRAM_BOT_NAME || '';
+
+export const PUSHER_KEY =
+	process.env.REACT_APP_PUSHER_KEY || '';
+export const PUSHER_CLUSTER =
+	process.env.REACT_APP_PUSHER_CLUSTER || 'eu';
 
 export const TEST = 'test';
 
