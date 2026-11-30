@@ -4,6 +4,6 @@
 	"bracketSpacing": true,
 	"eslintIntegration": true,
 	"printWidth": 50,
-	"useTabs": true,
+	"useTabs": false,
 	"singleQuote": true
 }

@@ -3,11 +3,11 @@ import React from 'react';
 import { RedirectPage } from '../../components/redirect-page';
 
 const Coffee = () => {
-	React.useEffect(() => {
-		// window.location.href = COFFEE;
-	}, []);
+  React.useEffect(() => {
+    // window.location.href = COFFEE;
+  }, []);
 
-	return <RedirectPage />;
+  return <RedirectPage />;
 };
 
 export default Coffee;

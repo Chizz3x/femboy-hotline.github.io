@@ -1,3 +1,3 @@
 export default (name: string) => {
-	return `${name} is a required field`;
+  return `${name} is a required field`;
 };

@@ -13,106 +13,106 @@ import { NForumPost } from '../../../pages/forum-post/ForumPost';
 
 const name = 'ModalDeletePostComment';
 const Modal = (
-	props: NModalDeletePostComment.IProps,
+  props: NModalDeletePostComment.IProps,
 ) => {
-	const {
-		forum,
-		commentId,
-		parentId,
-		index,
-		refetchComments,
-		refetchReplies,
-	} = props;
+  const {
+    forum,
+    commentId,
+    parentId,
+    index,
+    refetchComments,
+    refetchReplies,
+  } = props;
 
-	// TODO: Refetch specific comment container instead of refetchComments()
-	const deletePostComment = async () => {
-		try {
-			const res = await axios.post(
-				buildApiRoute(
-					API_ROUTES.forumCommentDelete,
-					{
-						post_id: forum?._id,
-						commentId,
-					},
-				),
-				undefined,
-				{
-					headers: {
-						Authorization: `Bearer ${Auth.getToken()}`,
-						uniqueId: getUniqueId(),
-					},
-				},
-			);
+  // TODO: Refetch specific comment container instead of refetchComments()
+  const deletePostComment = async () => {
+    try {
+      const res = await axios.post(
+        buildApiRoute(
+          API_ROUTES.forumCommentDelete,
+          {
+            post_id: forum?._id,
+            commentId,
+          },
+        ),
+        undefined,
+        {
+          headers: {
+            Authorization: `Bearer ${Auth.getToken()}`,
+            uniqueId: getUniqueId(),
+          },
+        },
+      );
 
-			if (res?.data?.data?.success) {
-				if (parentId) {
-					refetchReplies({
-						id: parentId,
-						replace: true,
-						offset: index,
-						limit: 1,
-					});
-				} else {
-					refetchComments();
-				}
-				closeModal();
-				toast('Post deleted', {
-					type: 'success',
-				});
-			} else {
-				toast('Failed to delete post', {
-					type: 'error',
-				});
-			}
-		} catch (err) {
-			toast('Failed to delete post', {
-				type: 'error',
-			});
-		}
-	};
+      if (res?.data?.data?.success) {
+        if (parentId) {
+          refetchReplies({
+            id: parentId,
+            replace: true,
+            offset: index,
+            limit: 1,
+          });
+        } else {
+          refetchComments();
+        }
+        closeModal();
+        toast('Post deleted', {
+          type: 'success',
+        });
+      } else {
+        toast('Failed to delete post', {
+          type: 'error',
+        });
+      }
+    } catch (err) {
+      toast('Failed to delete post', {
+        type: 'error',
+      });
+    }
+  };
 
-	const closeModal = () => {
-		window.dispatchEvent(
-			changeModals({ [name]: null }),
-		);
-	};
+  const closeModal = () => {
+    window.dispatchEvent(
+      changeModals({ [name]: null }),
+    );
+  };
 
-	return (
-		<ModalLayout
-			{...props}
-			showHeader
-			hideCloseButton
-			title="Are you sure you want to delete your comment?"
-			name={name}
-		>
-			<ModalDeletePostCommentStyle>
-				<Button onClick={closeModal}>No</Button>
-				<Button onClick={deletePostComment}>
-					Yes
-				</Button>
-			</ModalDeletePostCommentStyle>
-		</ModalLayout>
-	);
+  return (
+    <ModalLayout
+      {...props}
+      showHeader
+      hideCloseButton
+      title="Are you sure you want to delete your comment?"
+      name={name}
+    >
+      <ModalDeletePostCommentStyle>
+        <Button onClick={closeModal}>No</Button>
+        <Button onClick={deletePostComment}>
+          Yes
+        </Button>
+      </ModalDeletePostCommentStyle>
+    </ModalLayout>
+  );
 };
 
 export { name, Modal };
 
 export namespace NModalDeletePostComment {
-	// eslint-disable-next-line @typescript-eslint/no-empty-interface
-	export interface IProps
-		extends NModals.IDefaultProps {
-		forum: any;
-		commentId: string;
-		parentId?: string;
-		index?: number;
-		refetchComments: () => any;
-		refetchReplies: (
-			props: NForumPost.IFetchProps,
-		) => any;
-	}
+  // eslint-disable-next-line @typescript-eslint/no-empty-interface
+  export interface IProps
+    extends NModals.IDefaultProps {
+    forum: any;
+    commentId: string;
+    parentId?: string;
+    index?: number;
+    refetchComments: () => any;
+    refetchReplies: (
+      props: NForumPost.IFetchProps,
+    ) => any;
+  }
 }
 
 const ModalDeletePostCommentStyle = styled.div`
-	display: flex;
-	justify-content: flex-end;
+  display: flex;
+  justify-content: flex-end;
 `;

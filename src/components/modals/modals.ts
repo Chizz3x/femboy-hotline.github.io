@@ -15,44 +15,44 @@ import * as ModalDeletePostAdmin from './admin/delete-post-admin';
 import * as ModalUploadBanner from './upload-banner';
 
 export const modals = [
-	ModalSwitchingDomains,
-	ModalChangelog,
-	ModalChangePicture,
-	ModalChangeBanner,
-	ModalDeletePost,
-	ModalDeletePostComment,
-	ModalUnderageCheck,
-	ModalUploadPicture,
-	ModalClearUserInfo,
-	ModalUserSettings,
-	ModalBanUser,
-	ModalUnbanUser,
-	ModalDeletePostAdmin,
-	ModalUploadBanner,
+  ModalSwitchingDomains,
+  ModalChangelog,
+  ModalChangePicture,
+  ModalChangeBanner,
+  ModalDeletePost,
+  ModalDeletePostComment,
+  ModalUnderageCheck,
+  ModalUploadPicture,
+  ModalClearUserInfo,
+  ModalUserSettings,
+  ModalBanUser,
+  ModalUnbanUser,
+  ModalDeletePostAdmin,
+  ModalUploadBanner,
 ];
 
 export const changeModals = <
-	D extends NModals.TModals,
+  D extends NModals.TModals,
 >(
-	eventDetail: D,
+  eventDetail: D,
 ): CustomEvent<D> =>
-	new CustomEvent('changeModals', {
-		detail: eventDetail,
-	});
+  new CustomEvent('changeModals', {
+    detail: eventDetail,
+  });
 
 export namespace NModals {
-	export interface IDefaultProps {
-		open?: string | boolean | null;
-		title?: string;
-		showHeader?: boolean;
-		centerHeader?: boolean;
-	}
-	export type TModals = Partial<
-		Record<
-			(typeof modals)[number]['name'],
-			ComponentProps<
-				(typeof modals)[number]['Modal']
-			> | null
-		>
-	>;
+  export interface IDefaultProps {
+    open?: string | boolean | null;
+    title?: string;
+    showHeader?: boolean;
+    centerHeader?: boolean;
+  }
+  export type TModals = Partial<
+    Record<
+      (typeof modals)[number]['name'],
+      ComponentProps<
+        (typeof modals)[number]['Modal']
+      > | null
+    >
+  >;
 }

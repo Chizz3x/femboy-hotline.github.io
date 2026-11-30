@@ -14,74 +14,74 @@ import { useDispatch } from '../../../store/store';
 
 const name = 'ModalClearUserInfo';
 const Modal = (
-	props: NModalClearUserInfo.IProps,
+  props: NModalClearUserInfo.IProps,
 ) => {
-	const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
-	const clearInfo = async () => {
-		try {
-			const res = await axios.post(
-				buildApiRoute(API_ROUTES.userUpdateInfo),
-				undefined,
-				{
-					headers: {
-						Authorization: `Bearer ${Auth.getToken()}`,
-						uniqueId: getUniqueId(),
-					},
-				},
-			);
+  const clearInfo = async () => {
+    try {
+      const res = await axios.post(
+        buildApiRoute(API_ROUTES.userUpdateInfo),
+        undefined,
+        {
+          headers: {
+            Authorization: `Bearer ${Auth.getToken()}`,
+            uniqueId: getUniqueId(),
+          },
+        },
+      );
 
-			if (res?.data?.data?.success) {
-				closeModal();
-				toast('Information cleared!', {
-					type: 'success',
-				});
-				dispatch(fetchUser());
-			} else {
-				toast('Failed to clear info', {
-					type: 'error',
-				});
-			}
-		} catch (err) {
-			toast('Failed to clear info', {
-				type: 'error',
-			});
-		}
-	};
+      if (res?.data?.data?.success) {
+        closeModal();
+        toast('Information cleared!', {
+          type: 'success',
+        });
+        dispatch(fetchUser());
+      } else {
+        toast('Failed to clear info', {
+          type: 'error',
+        });
+      }
+    } catch (err) {
+      toast('Failed to clear info', {
+        type: 'error',
+      });
+    }
+  };
 
-	const closeModal = () => {
-		window.dispatchEvent(
-			changeModals({ [name]: null }),
-		);
-	};
+  const closeModal = () => {
+    window.dispatchEvent(
+      changeModals({ [name]: null }),
+    );
+  };
 
-	return (
-		<ModalLayout
-			{...props}
-			showHeader
-			hideCloseButton
-			title="Are you ure you want to clear all of your profile information?"
-			name={name}
-		>
-			<ModalClearUserInfoStyle>
-				<Button onClick={closeModal}>No</Button>
-				<Button onClick={clearInfo}>Yes</Button>
-			</ModalClearUserInfoStyle>
-		</ModalLayout>
-	);
+  return (
+    <ModalLayout
+      {...props}
+      showHeader
+      hideCloseButton
+      title="Are you ure you want to clear all of your profile information?"
+      name={name}
+    >
+      <ModalClearUserInfoStyle>
+        <Button onClick={closeModal}>No</Button>
+        <Button onClick={clearInfo}>Yes</Button>
+      </ModalClearUserInfoStyle>
+    </ModalLayout>
+  );
 };
 
 export { name, Modal };
 
 export namespace NModalClearUserInfo {
-	// eslint-disable-next-line @typescript-eslint/no-empty-interface
-	export interface IProps
-		extends NModals.IDefaultProps {
-		//
-	}
+  // eslint-disable-next-line @typescript-eslint/no-empty-interface
+  export interface IProps
+    extends NModals.IDefaultProps {
+    //
+  }
 }
 
 const ModalClearUserInfoStyle = styled.div`
-	display: flex;
-	justify-content: flex-end;
+  display: flex;
+  justify-content: flex-end;
 `;

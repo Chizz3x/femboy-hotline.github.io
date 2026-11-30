@@ -5,15 +5,15 @@ import { useSearchParams } from 'react-router-dom';
 import { Paginator } from '../../components/paginator';
 import CardItem from '../../components/user-card-item';
 import { API_ROUTES } from '../../routes';
-import useGridColumns from '../../utils/hooks/use-grid-columns';
 import {
-	PageStyle,
-	PageHeaderStyle,
+  PageStyle,
+  PageHeaderStyle,
 } from './style';
 
-// Cards stretch between these bounds; column count follows from the width.
+// Column count = how many MIN_CARD_WIDTH columns fit across the grid.
+// Cards cap their own width at MAX_CARD_WIDTH (user-card-item style).
 const MIN_CARD_WIDTH = 300;
-const MAX_CARD_WIDTH = 500;
+const GRID_GAP = 16;
 
 // Page size = columns x rows, but never below MIN_PAGE_SIZE so a single-column
 // phone layout still shows a useful number of cards.
@@ -23,116 +23,138 @@ const MIN_PAGE_SIZE = 12;
 const MAX_PAGE_SIZE = 20;
 
 const Community = () => {
-	const [searchParams, setSearchParams] =
-		useSearchParams();
+  const [searchParams, setSearchParams] =
+    useSearchParams();
 
-	const gridRef =
-		React.useRef<HTMLDivElement>(null);
-	const columns = useGridColumns(gridRef);
-	const perPage = Math.min(
-		Math.max(
-			Math.max(columns, 1) * ROWS_PER_PAGE,
-			MIN_PAGE_SIZE,
-		),
-		MAX_PAGE_SIZE,
-	);
+  const gridRef =
+    React.useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = React.useState(1);
 
-	const requestedPage = Math.max(
-		Number(searchParams.get('page') || 1),
-		1,
-	);
+  // Read the grid's own width and derive how many cards fit across it.
+  React.useLayoutEffect(() => {
+    const el = gridRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const count = Math.max(
+        1,
+        Math.floor(
+          (el.clientWidth + GRID_GAP) /
+            (MIN_CARD_WIDTH + GRID_GAP),
+        ),
+      );
+      setColumns((prev) =>
+        prev === count ? prev : count,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const perPage = Math.min(
+    Math.max(
+      Math.max(columns, 1) * ROWS_PER_PAGE,
+      MIN_PAGE_SIZE,
+    ),
+    MAX_PAGE_SIZE,
+  );
 
-	const [{ data: cardsData, loading }] = useAxios(
-		{
-			method: 'GET',
-			url: API_ROUTES.cards,
-			params: {
-				offset: (requestedPage - 1) * perPage,
-				limit: perPage,
-			},
-		},
-		{ useCache: false, autoCancel: true },
-	);
+  const requestedPage = Math.max(
+    Number(searchParams.get('page') || 1),
+    1,
+  );
 
-	const cards = cardsData?.data?.cards;
-	const total = cardsData?.data?.total;
+  const [{ data: cardsData, loading }] = useAxios(
+    {
+      method: 'GET',
+      url: API_ROUTES.cards,
+      params: {
+        offset: (requestedPage - 1) * perPage,
+        limit: perPage,
+      },
+    },
+    { useCache: false, autoCancel: true },
+  );
 
-	// Resizing changes perPage, which can leave the current page beyond the
-	// last one (empty results). Clamp back to the final valid page.
-	React.useEffect(() => {
-		if (typeof total !== 'number') return;
-		const lastPage = Math.max(
-			Math.ceil(total / perPage),
-			1,
-		);
-		if (requestedPage > lastPage)
-			onPageChange(lastPage);
-	}, [total, perPage, requestedPage]);
+  const cards = cardsData?.data?.cards;
+  const total = cardsData?.data?.total;
 
-	const onPageChange = (page: number) => {
-		const next = new URLSearchParams(
-			searchParams,
-		);
-		if (page === 1) next.delete('page');
-		else next.set('page', page.toString());
-		setSearchParams(next);
-	};
+  // Resizing changes perPage, which can leave the current page beyond the
+  // last one (empty results). Clamp back to the final valid page.
+  React.useEffect(() => {
+    if (typeof total !== 'number') return;
+    const lastPage = Math.max(
+      Math.ceil(total / perPage),
+      1,
+    );
+    if (requestedPage > lastPage)
+      onPageChange(lastPage);
+  }, [total, perPage, requestedPage]);
 
-	return (
-		<PageStyle
-			$minCardWidth={MIN_CARD_WIDTH}
-			$maxCardWidth={MAX_CARD_WIDTH}
-		>
-			<PageHeaderStyle>
-				<h2>Community</h2>
-				<p>
-					Profiles shared publicly by members.
-				</p>
-			</PageHeaderStyle>
+  const onPageChange = (page: number) => {
+    const next = new URLSearchParams(
+      searchParams,
+    );
+    if (page === 1) next.delete('page');
+    else next.set('page', page.toString());
+    setSearchParams(next);
+  };
 
-			<div
-				className="community-grid"
-				ref={gridRef}
-			>
-				{loading
-					? Array.from({ length: perPage }).map(
-							(_, i) => (
-								<Skeleton
-									key={i}
-									variant="rectangular"
-									height={160}
-								/>
-							),
-					  )
-					: null}
+  return (
+    <PageStyle>
+      <PageHeaderStyle>
+        <h2>Community</h2>
+        <p>
+          Profiles shared publicly by members.
+        </p>
+      </PageHeaderStyle>
 
-				{!loading && !cards?.length ? (
-					<div className="community-empty">
-						No public profiles yet.
-					</div>
-				) : null}
+      <div
+        className="community-grid"
+        style={{
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+        }}
+        ref={gridRef}
+      >
+        {loading
+          ? Array.from({ length: perPage }).map(
+              (_, i) => (
+                <Skeleton
+                  key={i}
+                  variant="rectangular"
+                  height={160}
+                />
+              ),
+            )
+          : null}
 
-				{!loading &&
-					cards?.map((card: any) => (
-						<CardItem
-							key={card._id}
-							card={card}
-						/>
-					))}
-			</div>
+        {!loading && !cards?.length ? (
+          <div className="community-empty">
+            No public profiles yet.
+          </div>
+        ) : null}
 
-			<Paginator
-				props={{ total: total || 0, perPage }}
-				paginationProps={{
-					page: Number(
-						searchParams.get('page') || 1,
-					),
-					onChange: (_, page) =>
-						onPageChange(page),
-				}}
-			/>
-		</PageStyle>
-	);
+        {!loading &&
+          cards?.map((card: any) => (
+            <CardItem
+              key={card._id}
+              card={card}
+            />
+          ))}
+      </div>
+
+      <Paginator
+        props={{ total: total || 0, perPage }}
+        paginationProps={{
+          page: Number(
+            searchParams.get('page') || 1,
+          ),
+          onChange: (_, page) =>
+            onPageChange(page),
+        }}
+      />
+    </PageStyle>
+  );
 };
 
 export default Community;

@@ -1,11 +1,11 @@
 export const countryCodeToCodepoint = (
-	code: string,
+  code: string,
 ) => {
-	return code
-		.toUpperCase()
-		.split('')
-		.map((c) =>
-			(c.charCodeAt(0) + 127397).toString(16),
-		)
-		.join('-');
+  return code
+    .toUpperCase()
+    .split('')
+    .map((c) =>
+      (c.charCodeAt(0) + 127397).toString(16),
+    )
+    .join('-');
 };

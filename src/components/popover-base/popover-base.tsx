@@ -1,6 +1,6 @@
 import React from 'react';
 import Popover, {
-	PopoverProps,
+  PopoverProps,
 } from '@mui/material/Popover';
 import styled from 'styled-components';
 
@@ -12,29 +12,29 @@ import styled from 'styled-components';
  * passed as children / via `className`.
  */
 const PopoverBase = React.forwardRef<
-	HTMLDivElement,
-	NPopoverBase.IProps
+  HTMLDivElement,
+  NPopoverBase.IProps
 >(
-	(
-		{
-			maxWidth = 250,
-			className,
-			children,
-			...rest
-		},
-		ref,
-	) => {
-		return (
-			<PopoverBaseStyle
-				ref={ref}
-				className={className}
-				$maxWidth={maxWidth}
-				{...rest}
-			>
-				{children}
-			</PopoverBaseStyle>
-		);
-	},
+  (
+    {
+      maxWidth = 250,
+      className,
+      children,
+      ...rest
+    },
+    ref,
+  ) => {
+    return (
+      <PopoverBaseStyle
+        ref={ref}
+        className={className}
+        $maxWidth={maxWidth}
+        {...rest}
+      >
+        {children}
+      </PopoverBaseStyle>
+    );
+  },
 );
 
 PopoverBase.displayName = 'PopoverBase';
@@ -42,24 +42,24 @@ PopoverBase.displayName = 'PopoverBase';
 export default PopoverBase;
 
 export namespace NPopoverBase {
-	export interface IProps
-		extends Omit<PopoverProps, 'children'> {
-		/** Max width of the popover paper in px. Default 250. */
-		maxWidth?: number;
-		className?: string;
-		children?: React.ReactNode;
-	}
+  export interface IProps
+    extends Omit<PopoverProps, 'children'> {
+    /** Max width of the popover paper in px. Default 250. */
+    maxWidth?: number;
+    className?: string;
+    children?: React.ReactNode;
+  }
 }
 
 const PopoverBaseStyle = styled(Popover)<{
-	$maxWidth: number;
+  $maxWidth: number;
 }>`
-	.MuiPopover-paper {
-		border-radius: 10px;
-		margin: 5px;
-		max-width: ${({ $maxWidth }) => $maxWidth}px;
-		width: 100%;
-		display: flex;
-		flex-direction: column;
-	}
+  .MuiPopover-paper {
+    border-radius: 10px;
+    margin: 5px;
+    max-width: ${({ $maxWidth }) => $maxWidth}px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 `;

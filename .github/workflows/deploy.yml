@@ -1,0 +1,58 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+
+# Publishing overwrites the live site, so never let two runs interleave.
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # CRA 5 (react-scripts 5.0.1) is not reliable on Node 22+; 20 is what it
+      # was built for.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # `npm run build` runs gen-sitemap first, then react-scripts build.
+      # REACT_APP_* values come from the committed .env at build time, so the
+      # build does not need repository secrets to match a local build.
+      - name: Build
+        run: npm run build
+
+      # Not published by the old `gh-pages -d build` flow: it globs with
+      # dot:false, so dotfiles were silently skipped and the live site has no
+      # .nojekyll. Nothing in build/ starts with an underscore, so Jekyll has
+      # nothing to strip and this is not load-bearing — it is added only
+      # because Pages disables Jekyll processing when it is present, which
+      # removes a whole class of future surprises at no cost.
+      - name: Add .nojekyll
+        run: touch build/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

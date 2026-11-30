@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-	Button,
-	CircularProgress,
-	FormControlLabel,
-	Skeleton,
-	Switch,
+  Button,
+  CircularProgress,
+  FormControlLabel,
+  Skeleton,
+  Switch,
 } from '@mui/material';
 import useAxios from 'axios-hooks';
 import { toast } from 'react-toastify';
@@ -15,316 +15,316 @@ import { Auth } from '../../../utils/auth';
 import { useSelector } from '../../../store/store';
 import CardItem from '../../../components/user-card-item';
 import cardSchema, {
-	TAGS_MAX_COUNT,
-	TAGS_MAX_LENGTH,
+  TAGS_MAX_COUNT,
+  TAGS_MAX_LENGTH,
 } from './user-card-schema';
 
 const UserCardSection = (
-	props: NUserCardSection.IProps,
+  props: NUserCardSection.IProps,
 ) => {
-	const { isMe = false } = props;
+  const { isMe = false } = props;
 
-	const { user } = useSelector((st) => st.user);
+  const { user } = useSelector((st) => st.user);
 
-	const [editMode, setEditMode] =
-		React.useState(false);
+  const [editMode, setEditMode] =
+    React.useState(false);
 
-	const [{ data: cardData, loading, error }] =
-		useAxios(
-			{
-				method: 'GET',
-				url: API_ROUTES.cardsMe,
-				headers: {
-					Authorization: `Bearer ${Auth.getToken()}`,
-					uniqueId: getUniqueId(),
-				},
-			},
-			{ useCache: false, autoCancel: true },
-		);
+  const [{ data: cardData, loading, error }] =
+    useAxios(
+      {
+        method: 'GET',
+        url: API_ROUTES.cardsMe,
+        headers: {
+          Authorization: `Bearer ${Auth.getToken()}`,
+          uniqueId: getUniqueId(),
+        },
+      },
+      { useCache: false, autoCancel: true },
+    );
 
-	// Local copy of the card. Mutations store their response here directly so we
-	// never need a follow-up GET (which would flash the loading skeleton).
-	const [card, setCardState] =
-		React.useState<any>(null);
+  // Local copy of the card. Mutations store their response here directly so we
+  // never need a follow-up GET (which would flash the loading skeleton).
+  const [card, setCardState] =
+    React.useState<any>(null);
 
-	React.useEffect(() => {
-		if (cardData?.data)
-			setCardState(cardData.data.card);
-	}, [cardData]);
+  React.useEffect(() => {
+    if (cardData?.data)
+      setCardState(cardData.data.card);
+  }, [cardData]);
 
-	const [, saveCard] = useAxios(
-		{
-			method: 'POST',
-			url: API_ROUTES.cardsMe,
-			headers: {
-				Authorization: `Bearer ${Auth.getToken()}`,
-				uniqueId: getUniqueId(),
-			},
-		},
-		{ manual: true, autoCancel: true },
-	);
+  const [, saveCard] = useAxios(
+    {
+      method: 'POST',
+      url: API_ROUTES.cardsMe,
+      headers: {
+        Authorization: `Bearer ${Auth.getToken()}`,
+        uniqueId: getUniqueId(),
+      },
+    },
+    { manual: true, autoCancel: true },
+  );
 
-	const [, publishCard] = useAxios(
-		{
-			method: 'POST',
-			url: API_ROUTES.cardsMePublish,
-			headers: {
-				Authorization: `Bearer ${Auth.getToken()}`,
-				uniqueId: getUniqueId(),
-			},
-		},
-		{ manual: true, autoCancel: true },
-	);
+  const [, publishCard] = useAxios(
+    {
+      method: 'POST',
+      url: API_ROUTES.cardsMePublish,
+      headers: {
+        Authorization: `Bearer ${Auth.getToken()}`,
+        uniqueId: getUniqueId(),
+      },
+    },
+    { manual: true, autoCancel: true },
+  );
 
-	const [, clearCard] = useAxios(
-		{
-			method: 'POST',
-			url: API_ROUTES.cardsMeClear,
-			headers: {
-				Authorization: `Bearer ${Auth.getToken()}`,
-				uniqueId: getUniqueId(),
-			},
-		},
-		{ manual: true, autoCancel: true },
-	);
+  const [, clearCard] = useAxios(
+    {
+      method: 'POST',
+      url: API_ROUTES.cardsMeClear,
+      headers: {
+        Authorization: `Bearer ${Auth.getToken()}`,
+        uniqueId: getUniqueId(),
+      },
+    },
+    { manual: true, autoCancel: true },
+  );
 
-	// Use the mutation response directly — no refetch needed.
-	const applyCardResponse = (resp: any) => {
-		const next = resp?.data?.data?.card;
-		if (next) setCardState(next);
-	};
+  // Use the mutation response directly — no refetch needed.
+  const applyCardResponse = (resp: any) => {
+    const next = resp?.data?.data?.card;
+    if (next) setCardState(next);
+  };
 
-	const isPublic = !!card?.public;
+  const isPublic = !!card?.public;
 
-	// Draft copy used while editing inside the card itself.
-	const [draft, setDraft] =
-		React.useState<any>(null);
+  // Draft copy used while editing inside the card itself.
+  const [draft, setDraft] =
+    React.useState<any>(null);
 
-	const startEdit = () => {
-		setDraft({
-			bio: card?.bio || '',
-			tags: card?.tags || [],
-			...(card || {}),
-		});
-		setEditMode(true);
-	};
+  const startEdit = () => {
+    setDraft({
+      bio: card?.bio || '',
+      tags: card?.tags || [],
+      ...(card || {}),
+    });
+    setEditMode(true);
+  };
 
-	const cancelEdit = () => {
-		setDraft(null);
-		setEditMode(false);
-	};
+  const cancelEdit = () => {
+    setDraft(null);
+    setEditMode(false);
+  };
 
-	const onTogglePublish = async (
-		event: React.ChangeEvent<HTMLInputElement>,
-	) => {
-		try {
-			const resp = await publishCard({
-				data: { public: event.target.checked },
-			});
-			applyCardResponse(resp);
-		} catch {
-			toast('Failed to update visibility', {
-				type: 'error',
-			});
-		}
-	};
+  const onTogglePublish = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    try {
+      const resp = await publishCard({
+        data: { public: event.target.checked },
+      });
+      applyCardResponse(resp);
+    } catch {
+      toast('Failed to update visibility', {
+        type: 'error',
+      });
+    }
+  };
 
-	const [formErrors, setFormErrors] =
-		React.useState<{
-			bio?: string;
-			tags?: string;
-		}>({});
+  const [formErrors, setFormErrors] =
+    React.useState<{
+      bio?: string;
+      tags?: string;
+    }>({});
 
-	const onSave = async () => {
-		try {
-			await cardSchema().validate(
-				{
-					bio: draft?.bio || '',
-					tags: draft?.tags || [],
-				},
-				{ abortEarly: false },
-			);
-			setFormErrors({});
-		} catch (err: any) {
-			const next: {
-				bio?: string;
-				tags?: string;
-			} = {};
-			(err?.inner || []).forEach((e: any) => {
-				const key =
-					e.path === 'bio' ? 'bio' : 'tags';
-				if (!next[key]) next[key] = e.message;
-			});
-			setFormErrors(next);
-			return;
-		}
+  const onSave = async () => {
+    try {
+      await cardSchema().validate(
+        {
+          bio: draft?.bio || '',
+          tags: draft?.tags || [],
+        },
+        { abortEarly: false },
+      );
+      setFormErrors({});
+    } catch (err: any) {
+      const next: {
+        bio?: string;
+        tags?: string;
+      } = {};
+      (err?.inner || []).forEach((e: any) => {
+        const key =
+          e.path === 'bio' ? 'bio' : 'tags';
+        if (!next[key]) next[key] = e.message;
+      });
+      setFormErrors(next);
+      return;
+    }
 
-		try {
-			const resp = await saveCard({
-				data: {
-					bio: draft?.bio || '',
-					tags: draft?.tags || [],
-				},
-			});
-			applyCardResponse(resp);
-			toast('Card saved', { type: 'success' });
-		} catch {
-			toast('Failed to save card', {
-				type: 'error',
-			});
-		}
-		setDraft(null);
-		setEditMode(false);
-	};
+    try {
+      const resp = await saveCard({
+        data: {
+          bio: draft?.bio || '',
+          tags: draft?.tags || [],
+        },
+      });
+      applyCardResponse(resp);
+      toast('Card saved', { type: 'success' });
+    } catch {
+      toast('Failed to save card', {
+        type: 'error',
+      });
+    }
+    setDraft(null);
+    setEditMode(false);
+  };
 
-	const onClear = async () => {
-		try {
-			const resp = await clearCard({ data: {} });
-			applyCardResponse(resp);
-			setDraft(null);
-			toast('Card cleared', { type: 'success' });
-		} catch {
-			toast('Failed to clear card', {
-				type: 'error',
-			});
-		}
-	};
+  const onClear = async () => {
+    try {
+      const resp = await clearCard({ data: {} });
+      applyCardResponse(resp);
+      setDraft(null);
+      toast('Card cleared', { type: 'success' });
+    } catch {
+      toast('Failed to clear card', {
+        type: 'error',
+      });
+    }
+  };
 
-	if (!isMe) return null;
+  if (!isMe) return null;
 
-	return (
-		<UserCardSectionStyle>
-			<div className="card-section-header">
-				<h3>Public card</h3>
-				{loading ? (
-					<CircularProgress size={18} />
-				) : error ? null : (
-					<FormControlLabel
-						className="publish-switch"
-						labelPlacement="start"
-						label={
-							isPublic ? 'Published' : 'Hidden'
-						}
-						control={
-							<Switch
-								checked={isPublic}
-								onChange={onTogglePublish}
-							/>
-						}
-					/>
-				)}
-			</div>
+  return (
+    <UserCardSectionStyle>
+      <div className="card-section-header">
+        <h3>Public card</h3>
+        {loading ? (
+          <CircularProgress size={18} />
+        ) : error ? null : (
+          <FormControlLabel
+            className="publish-switch"
+            labelPlacement="start"
+            label={
+              isPublic ? 'Published' : 'Hidden'
+            }
+            control={
+              <Switch
+                checked={isPublic}
+                onChange={onTogglePublish}
+              />
+            }
+          />
+        )}
+      </div>
 
-			{loading ? (
-				<Skeleton
-					variant="rectangular"
-					height={120}
-				/>
-			) : (
-				<>
-					{/* The card IS the editor: same layout in both modes. */}
-					<div className="card-item-slot">
-						<CardItem
-							clickable={false}
-							editable={editMode}
-							card={{
-								...((editMode ? draft : card) ||
-									{}),
-								user,
-							}}
-							onChange={(next) => setDraft(next)}
-							onSave={onSave}
-							onCancel={cancelEdit}
-							maxTags={TAGS_MAX_COUNT}
-							maxTagLength={TAGS_MAX_LENGTH}
-							bioError={formErrors.bio}
-							tagsError={formErrors.tags}
-						/>
-					</div>
+      {loading ? (
+        <Skeleton
+          variant="rectangular"
+          height={120}
+        />
+      ) : (
+        <>
+          {/* The card IS the editor: same layout in both modes. */}
+          <div className="card-item-slot">
+            <CardItem
+              clickable={false}
+              editable={editMode}
+              card={{
+                ...((editMode ? draft : card) ||
+                  {}),
+                user,
+              }}
+              onChange={(next) => setDraft(next)}
+              onSave={onSave}
+              onCancel={cancelEdit}
+              maxTags={TAGS_MAX_COUNT}
+              maxTagLength={TAGS_MAX_LENGTH}
+              bioError={formErrors.bio}
+              tagsError={formErrors.tags}
+            />
+          </div>
 
-					{!editMode ? (
-						<div className="card-buttons">
-							<Button onClick={onClear}>
-								Clear
-							</Button>
-							<Button onClick={startEdit}>
-								Edit
-							</Button>
-						</div>
-					) : null}
-				</>
-			)}
-		</UserCardSectionStyle>
-	);
+          {!editMode ? (
+            <div className="card-buttons">
+              <Button onClick={onClear}>
+                Clear
+              </Button>
+              <Button onClick={startEdit}>
+                Edit
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </UserCardSectionStyle>
+  );
 };
 
 export default UserCardSection;
 
 export namespace NUserCardSection {
-	export interface IProps {
-		isMe?: boolean;
-	}
+  export interface IProps {
+    isMe?: boolean;
+  }
 }
 
 const UserCardSectionStyle = styled.div`
-	background-color: ${({ theme }) =>
-		theme?.palette?.background_2?.default};
-	border-radius: 10px;
-	padding: 20px 30px;
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+  background-color: ${({ theme }) =>
+    theme?.palette?.background_2?.default};
+  border-radius: 10px;
+  padding: 20px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 
-	.card-section-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		flex-wrap: wrap;
-		margin-bottom: 3px;
+  .card-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
 
-		> h3 {
-			margin-bottom: 0;
-		}
+    > h3 {
+      margin-bottom: 0;
+    }
 
-		.publish-switch {
-			margin-left: auto;
-			gap: 8px;
-		}
-	}
+    .publish-switch {
+      margin-left: auto;
+      gap: 8px;
+    }
+  }
 
-	.card-form {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
+  .card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
-	.card-item-slot {
-		width: 100%;
-		min-width: 300px;
-		max-width: 500px;
-	}
+  .card-item-slot {
+    width: 100%;
+    min-width: 300px;
+    max-width: 500px;
+  }
 
-	.card-buttons {
-		display: flex;
-		justify-content: flex-end;
-		gap: 8px;
-	}
+  .card-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
 
-	.card-preview {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+  .card-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 
-		.preview-bio {
-			white-space: pre-wrap;
-			word-break: break-word;
-		}
+    .preview-bio {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
-		.preview-empty,
-		.preview-row {
-			color: ${({ theme }) =>
-				theme?.palette?.text?.secondary};
-		}
-	}
+    .preview-empty,
+    .preview-row {
+      color: ${({ theme }) =>
+        theme?.palette?.text?.secondary};
+    }
+  }
 `;
