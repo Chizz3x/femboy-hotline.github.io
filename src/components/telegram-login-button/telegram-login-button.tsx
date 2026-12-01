@@ -55,14 +55,18 @@ const TelegramLoginButton = () => {
           });
           dispatch(fetchUser());
         } else {
-          toast('Failed to connect Telegram', {
-            type: 'error',
-          });
+          toast(
+            res?.data?.message ||
+              'Failed to connect Telegram',
+            { type: 'error' },
+          );
         }
-      } catch {
-        toast('Failed to connect Telegram', {
-          type: 'error',
-        });
+      } catch (err: any) {
+        toast(
+          err?.response?.data?.message ||
+            'Failed to connect Telegram',
+          { type: 'error' },
+        );
       }
     };
 

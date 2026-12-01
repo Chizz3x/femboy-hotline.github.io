@@ -1,6 +1,10 @@
 import styled from 'styled-components';
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import {
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import { toast } from 'react-toastify';
 import useAxios from 'axios-hooks';
 import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 import { Skeleton } from '@mui/material';
@@ -22,7 +26,11 @@ import AdminControls from './components/admin-controls';
 import UserPosts from './components/user-posts';
 import UserComments from './components/user-comments';
 import { UserCard } from '../../components/user-card';
-import { useSelector } from '../../store/store';
+import {
+  useDispatch,
+  useSelector,
+} from '../../store/store';
+import { fetchUser } from '../../store/slices/user';
 import roleCheck from '../../utils/role-check';
 import getUserBanner from '../../utils/get-user-banner';
 
@@ -33,6 +41,8 @@ const User = () => {
 
   const { user: userMe, loading: loadingMe } =
     useSelector((st) => st.user);
+
+  const dispatch = useDispatch();
 
   const isAdmin = roleCheck(
     USER_ROLE.ADMIN,
@@ -86,6 +96,36 @@ const User = () => {
       });
     }
   }, [otherId]);
+
+  // The Discord callback redirects back here with the outcome, because it
+  // lands as a full page load and cannot toast from the backend.
+  const [searchParams, setSearchParams] =
+    useSearchParams();
+  React.useEffect(() => {
+    const result = searchParams.get('discord');
+    if (!result) return;
+
+    if (result === 'success') {
+      toast('Discord connected', {
+        type: 'success',
+      });
+      dispatch(fetchUser());
+    } else {
+      toast(
+        searchParams.get('reason') ||
+          'Could not connect Discord',
+        { type: 'error' },
+      );
+    }
+
+    // Drop the params so a refresh does not re-toast.
+    const next = new URLSearchParams(
+      searchParams,
+    );
+    next.delete('discord');
+    next.delete('reason');
+    setSearchParams(next, { replace: true });
+  }, []);
 
   return (
     <UserStyle>

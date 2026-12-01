@@ -63,6 +63,7 @@ export const API_ROUTES = {
   forumCommentNew: `${API_URL}/forum/:post_id/comments/new`,
   forumCommentDelete: `${API_URL}/forum/:post_id/comments/:commentId/delete`,
   forumCommentEdit: `${API_URL}/forum/:post_id/comments/:commentId/edit`,
+  authDiscordState: `${API_URL}/auth/discord/state`,
   authDiscordCallback: `${API_URL}/auth/discord/callback`,
   authDiscordDisconnect: `${API_URL}/auth/discord/disconnect`,
   authTelegramConnect: `${API_URL}/auth/telegram/connect`,

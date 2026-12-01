@@ -125,12 +125,44 @@ const Modal = (
     },
   );
 
-  const doConnect = (
+  const doConnect = async (
     type: 'discord' | 'telegram',
   ) => {
     switch (type) {
       case 'discord': {
-        window.location.href = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=code&redirect_uri=${DISCORD_AUTH_REDIRECT}&scope=${DISCORD_AUTH_SCOPE}&state=${getUniqueId()}`;
+        // The backend issues a single-use, short-lived state bound to this
+        // user; it is what the callback uses to decide whose account to link.
+        try {
+          const stateResp = await axios.get(
+            API_ROUTES.authDiscordState,
+            {
+              headers: {
+                Authorization: `Bearer ${Auth.getToken()}`,
+                uniqueId: getUniqueId(),
+              },
+            },
+          );
+          const state =
+            stateResp?.data?.data?.state;
+          if (!state) {
+            toast(
+              'Could not start Discord connect',
+              {
+                type: 'error',
+              },
+            );
+            return;
+          }
+          window.location.href = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=code&redirect_uri=${DISCORD_AUTH_REDIRECT}&scope=${DISCORD_AUTH_SCOPE}&state=${state}`;
+        } catch (err) {
+          console.error(err);
+          toast(
+            'Could not start Discord connect',
+            {
+              type: 'error',
+            },
+          );
+        }
         break;
       }
       default:
