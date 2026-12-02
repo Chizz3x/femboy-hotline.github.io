@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { handleError } from '../../../utils/handle-error';
 import { changeModals, NModals } from '../modals';
 import { ModalLayout } from '../layout';
 import { API_ROUTES } from '../../../routes';
@@ -23,7 +24,6 @@ const Modal = (props: NModalUnbanUser.IProps) => {
         },
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -40,9 +40,7 @@ const Modal = (props: NModalUnbanUser.IProps) => {
         });
       }
     } catch (err) {
-      toast('Failed to unban user', {
-        type: 'error',
-      });
+      handleError(err, 'Failed to unban user');
     }
   };
 

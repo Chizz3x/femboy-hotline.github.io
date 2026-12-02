@@ -33,7 +33,6 @@ export const fetchNotifications =
         {
           params: { limit: 10 },
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },

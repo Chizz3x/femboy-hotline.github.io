@@ -39,7 +39,6 @@ const Notifs = () => {
       method: 'GET',
       url: API_ROUTES.getNotifs,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },

@@ -107,7 +107,6 @@ const Modal = (
     async (values) => {
       const resp = await updateUserSettings({
         headers: {
-          Authorization: `Bearer ${Auth.getToken()}`,
           uniqueId: getUniqueId(),
         },
         data: {
@@ -137,7 +136,6 @@ const Modal = (
             API_ROUTES.authDiscordState,
             {
               headers: {
-                Authorization: `Bearer ${Auth.getToken()}`,
                 uniqueId: getUniqueId(),
               },
             },
@@ -183,7 +181,6 @@ const Modal = (
             undefined,
             {
               headers: {
-                Authorization: `Bearer ${Auth.getToken()}`,
                 uniqueId: getUniqueId(),
               },
             },
@@ -201,7 +198,6 @@ const Modal = (
             undefined,
             {
               headers: {
-                Authorization: `Bearer ${Auth.getToken()}`,
                 uniqueId: getUniqueId(),
               },
             },

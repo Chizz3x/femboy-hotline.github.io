@@ -40,7 +40,11 @@ import { API_ROUTES, ROUTES } from '../../routes';
 import { Auth } from '../../utils/auth';
 import getUserPicture from '../../utils/get-user-picture';
 import NotifMenu from './components/notif-menu';
-import { useSelector } from '../../store/store';
+import {
+  useDispatch,
+  useSelector,
+} from '../../store/store';
+import { logout } from '../../store/slices/user';
 
 // One breakpoint for both the JS flag (which nav to render) and the CSS rules.
 // If these disagree, markup and styling mix and the header breaks.
@@ -55,6 +59,8 @@ const Header = () => {
 
   const { user, loading: userDataLoading } =
     useSelector((st) => st.user);
+
+  const dispatch = useDispatch();
 
   const isTablet = useMediaQuery(
     HEADER_COLLAPSE_QUERY,
@@ -108,9 +114,9 @@ const Header = () => {
       {
         id: 'goProfile',
         name: 'Profile',
-        route: user
-          ? ROUTES.user
-          : ROUTES.register,
+        // There is no profile to show while logged out — send people to log
+        // in rather than to a signup form.
+        route: user ? ROUTES.user : ROUTES.login,
         active_check: ROUTES.user,
         icon: <PersonIcon />,
         group: 'Account',
@@ -170,17 +176,16 @@ const Header = () => {
         group: 'Account',
         fn: async () => {
           if (typeof window !== 'undefined') {
-            await axios.post(
-              API_ROUTES.logout,
-              undefined,
-              {
-                headers: {
-                  Authorization: `Bearer ${Auth.getToken()}`,
-                },
-              },
-            );
+            // deleteAuth already calls the logout endpoint and clears the
+            // server-side cookie; calling it twice made the second request
+            // fail and toast.
+            await Auth.deleteAuth();
 
-            Auth.deleteAuth();
+            // Drop the local user so the UI updates without a reload.
+            dispatch(logout());
+
+            // Others tabs / the lifecycle listen for this.
+            Auth.check();
 
             navigate(ROUTES.home);
           }

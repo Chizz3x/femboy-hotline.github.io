@@ -19,12 +19,15 @@ import axios from 'axios';
 import { StatusCodes } from 'http-status-codes';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { handleError } from '../../utils/handle-error';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from './schema';
 import { CSSMediaSize } from '../../const';
 import { API_ROUTES, ROUTES } from '../../routes';
 import { getUniqueId } from '../../scripts/unique-id-manager';
 import { Auth } from '../../utils/auth';
+import { useDispatch } from '../../store/store';
+import { fetchUser } from '../../store/slices/user';
 import {
   Guide,
   NGuide,
@@ -71,6 +74,8 @@ const Login = () => {
     defaultValues: getDefaultForm(),
   });
 
+  const dispatch = useDispatch();
+
   const onSubmit = handleSubmit(
     async (values) => {
       try {
@@ -79,7 +84,7 @@ const Login = () => {
         );
 
         if (token) {
-          const resp = await axios.post(
+          await axios.post(
             API_ROUTES.login,
             {
               ...values,
@@ -92,24 +97,24 @@ const Login = () => {
             },
           );
 
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            resetForm(getDefaultForm());
-            Auth.setAuth(
-              resp?.data?.data?.token,
-              values.rememberMe,
-            );
-            navigate(ROUTES.home);
-          } else throw Error(resp?.data?.message);
+          resetForm(getDefaultForm());
+
+          // The token is an HttpOnly cookie, so nothing is stored locally —
+          // but the in-memory state has to be told the session now exists.
+          dispatch(fetchUser());
+
+          // Re-checks with the server and releases the auth redirect guard.
+          Auth.check();
+
+          // The token arrived as an HttpOnly cookie; nothing to store here.
+          // `rememberMe` is what the server used to pick the cookie's
+          // lifetime, so both survive or expire together.
+          navigate(ROUTES.home);
         } else
           throw Error('Google Recaptcha failed');
-      } catch (error: any) {
-        console.error(error);
-        toast(error.message || 'Unknown error', {
-          type: 'error',
-        });
+      } catch (error) {
+        // The axios interceptor already surfaced API errors.
+        handleError(error);
       }
     },
   );

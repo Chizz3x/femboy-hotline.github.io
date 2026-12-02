@@ -15,6 +15,7 @@ import useAxios from 'axios-hooks';
 import { toast } from 'react-toastify';
 import { StatusCodes } from 'http-status-codes';
 import { useNavigate } from 'react-router-dom';
+import { handleError } from '../../utils/handle-error';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from './schema';
 import { InputMarkdown } from '../../components/inputs/markdown';
@@ -81,27 +82,26 @@ const ForumPostNew = () => {
 
   const onSubmit = handleSubmit(
     async (values) => {
-      const res = await createNewPost({
-        headers: {
-          Authorization: `Bearer ${Auth.getToken()}`,
-          uniqueId: getUniqueId(),
-        },
-        data: {
-          ...values,
-        },
-      });
+      try {
+        await createNewPost({
+          headers: {
+            uniqueId: getUniqueId(),
+          },
+          data: {
+            ...values,
+          },
+        });
 
-      if (
-        res?.data?.statusCode === StatusCodes.OK
-      ) {
         toast('Post created', {
           type: 'success',
         });
         navigate(ROUTES.forum);
-      } else {
-        toast('Failed to create post', {
-          type: 'error',
-        });
+      } catch (error) {
+        // The axios interceptor already surfaced the API error.
+        handleError(
+          error,
+          'Failed to create post',
+        );
       }
     },
   );

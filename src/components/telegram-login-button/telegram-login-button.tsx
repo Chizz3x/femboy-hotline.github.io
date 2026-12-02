@@ -44,7 +44,6 @@ const TelegramLoginButton = () => {
           payload,
           {
             headers: {
-              Authorization: `Bearer ${Auth.getToken()}`,
               uniqueId: getUniqueId(),
             },
           },

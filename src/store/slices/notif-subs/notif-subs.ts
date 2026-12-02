@@ -23,9 +23,6 @@ const initialState: NotifSubsState = {
 export const fetchNotifSubs = createAsyncThunk(
   'notifs/fetchNotifSubs',
   async (_, thunkAPI) => {
-    const token = Auth.getToken();
-    if (!token)
-      throw new Error('No auth token found');
     const uniqueId = getUniqueId();
     if (!uniqueId)
       throw new Error('No unique ID found');
@@ -34,7 +31,6 @@ export const fetchNotifSubs = createAsyncThunk(
       API_ROUTES.getNotifSubs,
       {
         headers: {
-          Authorization: `Bearer ${token}`,
           uniqueId,
         },
       },

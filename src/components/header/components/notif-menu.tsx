@@ -60,7 +60,6 @@ const NotifMenu = (props: NNotifMenu.IProps) => {
       method: 'POST',
       url: API_ROUTES.readAllNotifs,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },

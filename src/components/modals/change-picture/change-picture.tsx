@@ -5,6 +5,7 @@ import { Button } from '@mui/material';
 import { toast } from 'react-toastify';
 import { StatusCodes } from 'http-status-codes';
 import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
+import { handleError } from '../../../utils/handle-error';
 import { changeModals, NModals } from '../modals';
 import { ModalLayout } from '../layout';
 import classes from '../../../utils/classes';
@@ -92,18 +93,16 @@ const Modal = (
   };
 
   const handleSave = async () => {
-    const res = await userChangePicture({
-      headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
-        uniqueId: getUniqueId(),
-      },
-      data: {
-        picture: selected?.fileName,
-      },
-    });
-    if (
-      res?.data?.statusCode === StatusCodes.OK
-    ) {
+    try {
+      await userChangePicture({
+        headers: {
+          uniqueId: getUniqueId(),
+        },
+        data: {
+          picture: selected?.fileName,
+        },
+      });
+
       window.dispatchEvent(
         changeModals({ [name]: null }),
       );
@@ -111,10 +110,12 @@ const Modal = (
         type: 'success',
       });
       dispatch(fetchUser());
-    } else {
-      toast('Failed to change picture', {
-        type: 'error',
-      });
+    } catch (error) {
+      // The axios interceptor already surfaced the API error.
+      handleError(
+        error,
+        'Failed to change picture',
+      );
     }
   };
 

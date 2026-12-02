@@ -152,7 +152,6 @@ const ForumPost = () => {
         post_id: forumId,
       }),
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
       params: {
@@ -178,7 +177,6 @@ const ForumPost = () => {
         },
       ),
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },
@@ -198,7 +196,6 @@ const ForumPost = () => {
         post_id: forumId,
       }),
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },
@@ -248,7 +245,6 @@ const ForumPost = () => {
         },
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -292,7 +288,6 @@ const ForumPost = () => {
       }),
       {
         headers: {
-          Authorization: `Bearer ${Auth.getToken()}`,
           uniqueId: getUniqueId(),
         },
         params: {
@@ -434,7 +429,6 @@ const ForumPost = () => {
         },
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -496,7 +490,6 @@ const ForumPost = () => {
           },
           {
             headers: {
-              Authorization: `Bearer ${Auth.getToken()}`,
               uniqueId: getUniqueId(),
             },
           },
@@ -512,7 +505,6 @@ const ForumPost = () => {
           },
           {
             headers: {
-              Authorization: `Bearer ${Auth.getToken()}`,
               uniqueId: getUniqueId(),
             },
           },

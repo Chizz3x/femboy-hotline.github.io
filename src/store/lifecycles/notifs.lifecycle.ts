@@ -22,7 +22,6 @@ export default function notificationsLifecycle() {
       authEndpoint: API_ROUTES.authPusher,
       auth: {
         headers: {
-          Authorization: `Bearer ${Auth.getToken()}`,
           uniqueId: getUniqueId(),
         },
       },

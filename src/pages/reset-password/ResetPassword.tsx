@@ -19,6 +19,7 @@ import {
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
 } from '@mui/icons-material';
+import { handleError } from '../../utils/handle-error';
 import { API_ROUTES, ROUTES } from '../../routes';
 import schema from './schema';
 import yupValidationResolver from '../../utils/yupValidationResolver';
@@ -63,7 +64,7 @@ const ResetPassword = () => {
     async (values) => {
       try {
         if (token) {
-          const resp = await axios.post(
+          await axios.post(
             API_ROUTES.resetPassword,
             {
               ...omit(values, ['repeatPassword']),
@@ -71,31 +72,23 @@ const ResetPassword = () => {
             },
           );
 
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            resetForm(getDefaultForm());
-            // The backend deleted every session for this user, so the token
-            // this browser holds is dead. Drop it before landing on login.
-            Auth.deleteAuth();
-            toast(
-              'Password reset. Please log in.',
-              {
-                type: 'success',
-              },
-            );
-            navigate(ROUTES.login);
-          } else throw Error(resp?.data?.message);
+          resetForm(getDefaultForm());
+          // The backend deleted every session for this user, so the token
+          // this browser holds is dead. Drop it before landing on login.
+          Auth.deleteAuth();
+          toast(
+            'Password reset. Please log in.',
+            {
+              type: 'success',
+            },
+          );
+          navigate(ROUTES.login);
         }
-      } catch (error: any) {
-        console.error(error);
-        toast(
-          error?.message ||
-            'Could not reset the password. Please try again.',
-          {
-            type: 'error',
-          },
+      } catch (error) {
+        // The axios interceptor already surfaced API errors.
+        handleError(
+          error,
+          'Could not reset the password. Please try again.',
         );
       }
     },

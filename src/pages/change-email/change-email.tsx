@@ -21,8 +21,15 @@ const ChangeEmail = () => {
   const [emailChanged, setEmailChanged] =
     React.useState(false);
 
+  // Runs once per mount: the token is single-use, so a second request (which
+  // React StrictMode would otherwise fire in development) would fail and
+  // toast an error after a successful change.
+  const requested = React.useRef(false);
+
   React.useEffect(() => {
+    if (requested.current) return;
     if (!emailChanged && token) {
+      requested.current = true;
       axios
         .post(
           API_ROUTES.changeEmail,
@@ -35,22 +42,13 @@ const ChangeEmail = () => {
             },
           },
         )
-        .then((resp) => {
+        .then(() => {
           setEmailChanged(true);
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            toast('Email changed', {
-              type: 'success',
-            });
-            dispatch(fetchUser());
-            navigate(ROUTES.login);
-          } else {
-            toast('Failed to change email', {
-              type: 'error',
-            });
-          }
+          toast('Email changed', {
+            type: 'success',
+          });
+          dispatch(fetchUser());
+          navigate(ROUTES.login);
         });
     }
   }, []);

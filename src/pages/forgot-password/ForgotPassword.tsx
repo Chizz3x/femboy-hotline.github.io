@@ -6,6 +6,7 @@ import axios from 'axios';
 import { StatusCodes } from 'http-status-codes';
 import { toast } from 'react-toastify';
 import { Button, TextField } from '@mui/material';
+import { handleError } from '../../utils/handle-error';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from './schema';
 import { API_ROUTES } from '../../routes';
@@ -46,7 +47,7 @@ const ForgotPassword = () => {
         );
 
         if (token) {
-          const resp = await axios.post(
+          await axios.post(
             API_ROUTES.forgotPassword,
             values,
             {
@@ -56,23 +57,16 @@ const ForgotPassword = () => {
             },
           );
 
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            resetForm(getDefaultForm());
-            toast('Please check your email', {
-              type: 'success',
-            });
-            setRequested(true);
-          } else throw Error(resp?.data?.message);
+          resetForm(getDefaultForm());
+          toast('Please check your email', {
+            type: 'success',
+          });
+          setRequested(true);
         } else
           throw Error('Google Recaptcha failed');
-      } catch (error: any) {
-        console.error(error);
-        toast(error.message || 'Unknown error', {
-          type: 'error',
-        });
+      } catch (error) {
+        // The axios interceptor already surfaced API errors.
+        handleError(error);
       }
     },
   );

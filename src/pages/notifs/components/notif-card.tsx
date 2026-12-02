@@ -27,7 +27,6 @@ const NotifCard = (props: NNotifCard.IProps) => {
       method: 'POST',
       url: API_ROUTES.readNotifs,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },

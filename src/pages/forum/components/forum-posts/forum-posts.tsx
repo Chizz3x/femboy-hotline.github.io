@@ -143,7 +143,6 @@ export default () => {
   const fetchForum = () => {
     getForum({
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
       params: {

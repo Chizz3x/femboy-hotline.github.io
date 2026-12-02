@@ -131,6 +131,18 @@ const Layout = (props: NLayout.IProps) => {
       return;
     }
 
+    // `/user` with no id is "my profile". A logged-out visitor has none, so
+    // show the login page instead of an empty shell. Pages with an id
+    // (`/user/<username>`) stay public.
+    if (
+      auth.loaded &&
+      !auth.authed &&
+      location.pathname === ROUTES.user
+    ) {
+      navigate(ROUTES.login);
+      return;
+    }
+
     if (!isAgeChecked && isMaybeUnderage) {
       window.dispatchEvent(
         changeModals({

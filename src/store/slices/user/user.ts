@@ -23,9 +23,6 @@ const initialState: UserState = {
 export const fetchUser = createAsyncThunk(
   'user/fetchUser',
   async (_, thunkAPI) => {
-    const token = Auth.getToken();
-    if (!token)
-      throw new Error('No auth token found');
     const uniqueId = getUniqueId();
     if (!uniqueId)
       throw new Error('No unique ID found');
@@ -35,7 +32,6 @@ export const fetchUser = createAsyncThunk(
       undefined,
       {
         headers: {
-          Authorization: `Bearer ${token}`,
           uniqueId,
         },
       },

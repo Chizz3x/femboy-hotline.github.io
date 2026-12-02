@@ -2,152 +2,56 @@ import axios from 'axios';
 import { StatusCodes } from 'http-status-codes';
 import { API_ROUTES } from '../routes';
 import { getUniqueId } from '../scripts/unique-id-manager';
-import {
-  localStorageRemove,
-  localStorageSet,
-} from './local-storage';
-import {
-  sessionStorageRemove,
-  sessionStorageSet,
-} from './session-storage';
 
+// The session token lives in an HttpOnly cookie set by the API, so page
+// scripts (and this file) can never read it. What used to be `setAuth`,
+// `getToken` and the two `isAuthed*` helpers collapse into "ask the server".
 export class Auth {
-  static setAuth(
-    token: string,
-    rememberMe = false,
-  ) {
-    if (rememberMe) {
-      sessionStorageRemove('token');
-      localStorageSet('token', token);
-    } else {
-      localStorageRemove('token');
-      sessionStorageSet('token', token);
-    }
-  }
-
-  static deleteAuth() {
-    localStorageRemove('token');
-    sessionStorageRemove('token');
-  }
-
-  static getTokenLocal() {
-    return localStorage.getItem('token');
-  }
-
-  static getTokenSession() {
-    return sessionStorage.getItem('token');
-  }
-
-  static getToken() {
-    return (
-      this.getTokenLocal() ||
-      this.getTokenSession()
-    );
-  }
-
-  static async isAuthedLocal(
-    tokenLocal?: string | null,
-  ) {
-    let tl = tokenLocal;
-    if (!tl) {
-      tl = this.getTokenLocal();
-    }
-
-    if (!tl) {
-      return false;
-    }
-
-    let localValid;
+  /**
+   * Clears server-side session + cookie. Call on logout.
+   *
+   * `silent` on purpose: this runs on paths where the session may already be
+   * gone (password reset revokes it server-side first). A failure here is
+   * never something the user needs to see — the cookie is server-owned and a
+   * stale one fails closed on the next request.
+   */
+  static async deleteAuth() {
     try {
-      localValid = await axios.post(
-        API_ROUTES.authenticate,
+      await axios.post(
+        API_ROUTES.logout,
         undefined,
         {
-          headers: {
-            authorization: `Bearer ${tl}`,
-            uniqueId: getUniqueId(),
-          },
+          headers: { uniqueId: getUniqueId() },
+          withCredentials: true,
+          silent: true,
         },
       );
     } catch (error) {
       console.error(error);
     }
-
-    const is404 =
-      localValid?.status ===
-      StatusCodes.NOT_FOUND;
-
-    const valid = !!localValid?.data?.data?.valid;
-
-    if (!is404 && !valid)
-      localStorageRemove('token');
-
-    return valid;
   }
 
-  static async isAuthedSession(
-    tokenSession?: string | null,
-  ) {
-    let ts = tokenSession;
-    if (!ts) {
-      ts = this.getTokenSession();
-    }
-
-    if (!ts) {
-      return false;
-    }
-
-    let sessionValid;
-    try {
-      sessionValid = await axios.post(
-        API_ROUTES.authenticate,
-        undefined,
-        {
-          headers: {
-            authorization: `Bearer ${ts}`,
-            uniqueId: getUniqueId(),
-          },
-        },
-      );
-    } catch (error) {
-      console.error(error);
-    }
-
-    const is404 =
-      sessionValid?.status ===
-      StatusCodes.NOT_FOUND;
-
-    const valid =
-      !!sessionValid?.data?.data?.valid;
-
-    if (!valid && !is404)
-      sessionStorageRemove('token');
-
-    return valid;
-  }
-
+  /** True if the cookie still maps to a live, unbanned, verified session. */
   static async isAuthed() {
-    const tokenLocal = this.getTokenLocal();
-    const tokenSession = this.getTokenSession();
-
-    let valid = false;
-
-    if (!tokenLocal && !tokenSession)
+    try {
+      const res = await axios.post(
+        API_ROUTES.authenticate,
+        undefined,
+        {
+          headers: { uniqueId: getUniqueId() },
+          withCredentials: true,
+        },
+      );
+      return !!res?.data?.data?.valid;
+    } catch (error: any) {
+      // A 4xx just means "not logged in"; anything else is worth logging.
+      if (
+        error?.response?.status !==
+        StatusCodes.UNAUTHORIZED
+      )
+        console.error(error);
       return false;
-
-    if (tokenLocal) {
-      valid = await this.isAuthedLocal(
-        tokenLocal,
-      );
     }
-
-    if (tokenSession && !valid) {
-      valid = await this.isAuthedSession(
-        tokenSession,
-      );
-    }
-
-    return valid;
   }
 
   static check() {

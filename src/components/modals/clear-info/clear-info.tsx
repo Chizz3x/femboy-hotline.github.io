@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { handleError } from '../../../utils/handle-error';
 import { changeModals, NModals } from '../modals';
 import { ModalLayout } from '../layout';
 import { API_ROUTES } from '../../../routes';
@@ -25,7 +26,6 @@ const Modal = (
         undefined,
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -43,9 +43,7 @@ const Modal = (
         });
       }
     } catch (err) {
-      toast('Failed to clear info', {
-        type: 'error',
-      });
+      handleError(err, 'Failed to clear info');
     }
   };
 

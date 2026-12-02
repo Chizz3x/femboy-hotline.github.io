@@ -40,7 +40,6 @@ const UserPosts = (props: NUserPosts.IProps) => {
   const fetchPosts = () => {
     getUserPosts({
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
       params: {

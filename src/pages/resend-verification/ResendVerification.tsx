@@ -15,6 +15,7 @@ import {
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
 } from '@mui/icons-material';
+import { handleError } from '../../utils/handle-error';
 import { API_ROUTES } from '../../routes';
 import schema from './schema';
 import yupValidationResolver from '../../utils/yupValidationResolver';
@@ -56,7 +57,7 @@ const ResendVerification = () => {
         );
 
         if (token) {
-          const resp = await axios.post(
+          await axios.post(
             API_ROUTES.resendVerification,
             values,
             {
@@ -66,21 +67,14 @@ const ResendVerification = () => {
             },
           );
 
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            resetForm(getDefaultForm());
-            toast('Please check your email', {
-              type: 'success',
-            });
-          } else throw Error(resp?.data?.message);
+          resetForm(getDefaultForm());
+          toast('Please check your email', {
+            type: 'success',
+          });
         }
-      } catch (error: any) {
-        console.error(error);
-        toast(error.message || 'Unknown error', {
-          type: 'error',
-        });
+      } catch (error) {
+        // The axios interceptor already surfaced API errors.
+        handleError(error);
       }
     },
   );

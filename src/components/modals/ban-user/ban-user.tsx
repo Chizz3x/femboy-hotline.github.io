@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button, TextField } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { handleError } from '../../../utils/handle-error';
 import { changeModals, NModals } from '../modals';
 import { ModalLayout } from '../layout';
 import { API_ROUTES } from '../../../routes';
@@ -26,7 +27,6 @@ const Modal = (props: NModalBanUser.IProps) => {
         },
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -43,9 +43,7 @@ const Modal = (props: NModalBanUser.IProps) => {
         });
       }
     } catch (err) {
-      toast('Failed to ban user', {
-        type: 'error',
-      });
+      handleError(err, 'Failed to ban user');
     }
   };
 

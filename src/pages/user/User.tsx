@@ -99,11 +99,19 @@ const User = () => {
 
   // The Discord callback redirects back here with the outcome, because it
   // lands as a full page load and cannot toast from the backend.
+  //
+  // Guarded by a ref: React StrictMode runs effects twice in development, and
+  // a re-render before the query string is cleaned up would fire it again —
+  // either shows the toast twice.
   const [searchParams, setSearchParams] =
     useSearchParams();
+  const discordHandled = React.useRef(false);
   React.useEffect(() => {
+    if (discordHandled.current) return;
+
     const result = searchParams.get('discord');
     if (!result) return;
+    discordHandled.current = true;
 
     if (result === 'success') {
       toast('Discord connected', {

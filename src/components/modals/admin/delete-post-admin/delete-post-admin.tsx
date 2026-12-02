@@ -4,6 +4,7 @@ import { Button } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { handleError } from '../../../../utils/handle-error';
 import {
   changeModals,
   NModals,
@@ -34,7 +35,6 @@ const Modal = (
         undefined,
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },
@@ -53,9 +53,7 @@ const Modal = (
         });
       }
     } catch (err) {
-      toast('Failed to delete post', {
-        type: 'error',
-      });
+      handleError(err, 'Failed to delete post');
     }
   };
 

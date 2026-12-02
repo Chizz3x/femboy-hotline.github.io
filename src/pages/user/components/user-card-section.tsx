@@ -35,7 +35,6 @@ const UserCardSection = (
         method: 'GET',
         url: API_ROUTES.cardsMe,
         headers: {
-          Authorization: `Bearer ${Auth.getToken()}`,
           uniqueId: getUniqueId(),
         },
       },
@@ -57,7 +56,6 @@ const UserCardSection = (
       method: 'POST',
       url: API_ROUTES.cardsMe,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },
@@ -69,7 +67,6 @@ const UserCardSection = (
       method: 'POST',
       url: API_ROUTES.cardsMePublish,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },
@@ -81,7 +78,6 @@ const UserCardSection = (
       method: 'POST',
       url: API_ROUTES.cardsMeClear,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },

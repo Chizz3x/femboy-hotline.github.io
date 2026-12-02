@@ -52,7 +52,6 @@ const NotifItem = (props: NNotifItem.IProps) => {
       method: 'POST',
       url: API_ROUTES.readNotifs,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },

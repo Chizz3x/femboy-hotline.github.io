@@ -12,6 +12,7 @@ import { AlertType } from 'mui-file-dropzone';
 import { toast } from 'react-toastify';
 import { clamp } from 'lodash';
 import useAxios from 'axios-hooks';
+import { handleError } from '../../../utils/handle-error';
 import { ModalLayout } from '../layout';
 import { changeModals, NModals } from '../modals';
 import { FileDropAdvanced } from '../../file-drop-advanced';
@@ -94,7 +95,6 @@ const Modal = (
       const uploadRequest =
         await requestUploadBanner({
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         });
@@ -139,9 +139,7 @@ const Modal = (
       });
       dispatch(fetchUser());
     } catch (err) {
-      toast('Failed to upload image', {
-        type: 'error',
-      });
+      handleError(err, 'Failed to upload image');
     }
   };
 

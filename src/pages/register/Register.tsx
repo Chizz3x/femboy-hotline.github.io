@@ -20,6 +20,7 @@ import {
 import { StatusCodes } from 'http-status-codes';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { handleError } from '../../utils/handle-error';
 import { API_ROUTES, ROUTES } from '../../routes';
 import omit from '../../utils/omit';
 import yupValidationResolver from '../../utils/yupValidationResolver';
@@ -89,7 +90,7 @@ const Register = () => {
         );
 
         if (token) {
-          const resp = await axios.post(
+          await axios.post(
             API_ROUTES.register,
             {
               ...omit(values, [
@@ -105,19 +106,12 @@ const Register = () => {
             },
           );
 
-          if (
-            resp?.data?.statusCode ===
-            StatusCodes.OK
-          ) {
-            resetForm(getDefaultForm());
-            setSuccess(true);
-          } else throw Error(resp?.data?.message);
+          resetForm(getDefaultForm());
+          setSuccess(true);
         }
-      } catch (error: any) {
-        console.error(error);
-        toast(error.message || 'Unknown error', {
-          type: 'error',
-        });
+      } catch (error) {
+        // The axios interceptor already surfaced API errors.
+        handleError(error);
       }
     },
   );

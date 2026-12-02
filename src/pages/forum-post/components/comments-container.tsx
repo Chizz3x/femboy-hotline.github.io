@@ -19,6 +19,7 @@ import {
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import { Descendant } from 'slate';
+import { handleError } from '../../../utils/handle-error';
 import dayjs from '../../../utils/dayjs';
 import {
   NForumPost,
@@ -109,7 +110,6 @@ const CommentsContainer = (
           },
           {
             headers: {
-              Authorization: `Bearer ${Auth.getToken()}`,
               uniqueId: getUniqueId(),
             },
           },
@@ -129,9 +129,10 @@ const CommentsContainer = (
           type: 'success',
         });
       } catch (error) {
-        toast('Failed to post reply', {
-          type: 'error',
-        });
+        handleError(
+          error,
+          'Failed to post reply',
+        );
       }
     },
   );
@@ -195,7 +196,6 @@ const CommentsContainer = (
         },
         {
           headers: {
-            Authorization: `Bearer ${Auth.getToken()}`,
             uniqueId: getUniqueId(),
           },
         },

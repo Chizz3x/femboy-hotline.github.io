@@ -18,6 +18,7 @@ import {
 import useAxios from 'axios-hooks';
 import { toast } from 'react-toastify';
 import styled from 'styled-components';
+import { handleError } from '../../../utils/handle-error';
 import dayjs, {
   Dayjs,
 } from '../../../utils/dayjs';
@@ -73,7 +74,6 @@ const UserInfo = (props: NUserInfo.IProps) => {
       method: 'POST',
       url: API_ROUTES.userUpdateInfo,
       headers: {
-        Authorization: `Bearer ${Auth.getToken()}`,
         uniqueId: getUniqueId(),
       },
     },
@@ -103,9 +103,7 @@ const UserInfo = (props: NUserInfo.IProps) => {
         });
         dispatch(fetchUser());
       } catch (err) {
-        toast('Failed to update info', {
-          type: 'error',
-        });
+        handleError(err, 'Failed to update info');
       }
       setEditMode(false);
     },

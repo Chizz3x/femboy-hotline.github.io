@@ -23,26 +23,36 @@ const Verify = () => {
   const [errorCode, setErrorCode] =
     React.useState(0);
 
+  // The verification token is single-use; React StrictMode would otherwise
+  // fire this twice in development and the second call would fail.
+  const verified = React.useRef(false);
+
   React.useEffect(() => {
+    if (verified.current) return;
     (async () => {
       if (token) {
-        const res = await axios.post(
-          API_ROUTES.verify,
-          {
+        verified.current = true;
+        try {
+          await axios.post(API_ROUTES.verify, {
             token,
-          },
-        );
-        if (
-          res.data.statusCode === StatusCodes.OK
-        ) {
+          });
+
           setSuccess(true);
           setTimeout(() => {
             navigate(ROUTES.login);
           }, 5000);
-        } else {
+        } catch (err: any) {
+          // This page shows the failure inline rather than as a toast.
           setError(true);
-          setErrorMessage(res.data.message);
-          setErrorCode(res.data.statusCode);
+          setErrorMessage(
+            err?.response?.data?.message ||
+              'Verification failed',
+          );
+          setErrorCode(
+            err?.response?.data?.statusCode ||
+              err?.response?.status ||
+              StatusCodes.BAD_REQUEST,
+          );
         }
       } else {
         setError(true);

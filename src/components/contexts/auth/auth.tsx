@@ -4,14 +4,12 @@ import React, {
   useState,
 } from 'react';
 import { v4 as uuid } from 'uuid';
-import useWatchStorage from '../../../utils/hooks/use-watch-storage';
 import { Auth } from '../../../utils/auth';
 
 const getAuthValue = (
   override?: Partial<NAuthContext.IValue>,
 ): NAuthContext.IValue => {
   return {
-    token: null,
     authed: false,
     loaded: false,
     seed: 'init',
@@ -31,29 +29,16 @@ export const AuthProvider: React.FC<
 
   const checking = React.useRef(false);
 
-  const dataLocal = useWatchStorage({
-    type: 'local',
-    keys: ['token'],
-    withData: true,
-  });
-
-  const dataSession = useWatchStorage({
-    type: 'session',
-    keys: ['token'],
-    withData: true,
-  });
+  // Anything that can change the session fires this: login, logout, password
+  // reset, a redirect back from an OAuth flow. The token itself is an
+  // HttpOnly cookie, so the only source of truth is asking the server.
+  const [seed, setSeed] = useState(uuid());
 
   const setAuthData = async () => {
     const isAuthed = await Auth.isAuthed();
-    const token =
-      (isAuthed
-        ? dataLocal.data.token ||
-          dataSession.data.token
-        : null) || null;
     setValue(
       getAuthValue({
-        token: token || null,
-        authed: !!token,
+        authed: isAuthed,
         loaded: true,
         seed: uuid(),
       }),
@@ -66,7 +51,7 @@ export const AuthProvider: React.FC<
     if (checking.current) return;
     checking.current = true;
     setAuthData();
-  }, [dataLocal.seed, dataSession.seed]);
+  }, [seed]);
 
   React.useEffect(() => {
     const checkAuth = () => {
@@ -86,6 +71,18 @@ export const AuthProvider: React.FC<
         checkAuth,
       );
     };
+  }, []);
+
+  // Some places need to force a re-check (e.g. after the Discord callback
+  // redirects back as a full page load).
+  React.useEffect(() => {
+    const bump = () => setSeed(uuid());
+    window.addEventListener('bumpAuth', bump);
+    return () =>
+      window.removeEventListener(
+        'bumpAuth',
+        bump,
+      );
   }, []);
 
   return (
@@ -108,7 +105,8 @@ export const useAuth =
 
 export namespace NAuthContext {
   export interface IValue {
-    token: string | null;
+    /** The token is an HttpOnly cookie now, so it is never exposed here. */
+    token?: null;
     authed: boolean;
     loaded: boolean;
     seed: string;
