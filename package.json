@@ -9,8 +9,6 @@
     "gen-sitemap": "ts-node src/tools/gen-sitemap.ts",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "deploy": "gh-pages -d build",
-    "deploy-fix": "gh-pages-clean gh-pages -d build",
     "lint": "eslint src --ext .ts,.tsx"
   },
   "eslintConfig": {
@@ -47,7 +45,6 @@
     "dayjs": "^1.11.10",
     "dotenv": "16.3.1",
     "framer-motion": "10.16.5",
-    "gh-pages": "5.0.0",
     "http-status-codes": "^2.3.0",
     "lodash": "^4.17.21",
     "mui-file-dropzone": "^4.0.2",
