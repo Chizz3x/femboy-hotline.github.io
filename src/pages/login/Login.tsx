@@ -16,7 +16,6 @@ import {
 } from '@mui/icons-material';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import axios from 'axios';
-import { StatusCodes } from 'http-status-codes';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { handleError } from '../../utils/handle-error';
@@ -86,29 +85,22 @@ const Login = () => {
         if (token) {
           await axios.post(
             API_ROUTES.login,
-            {
-              ...values,
-              uniqueId: getUniqueId(),
-            },
+            values,
             {
               headers: {
                 'grecaptcha-token': token,
+                uniqueId: getUniqueId(),
               },
             },
           );
 
           resetForm(getDefaultForm());
 
-          // The token is an HttpOnly cookie, so nothing is stored locally —
-          // but the in-memory state has to be told the session now exists.
+          // Token is an HttpOnly cookie; tell the in-memory state it exists.
+          await Auth.isAuthed();
           dispatch(fetchUser());
-
-          // Re-checks with the server and releases the auth redirect guard.
           Auth.check();
 
-          // The token arrived as an HttpOnly cookie; nothing to store here.
-          // `rememberMe` is what the server used to pick the cookie's
-          // lifetime, so both survive or expire together.
           navigate(ROUTES.home);
         } else
           throw Error('Google Recaptcha failed');
