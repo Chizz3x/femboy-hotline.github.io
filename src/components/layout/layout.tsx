@@ -12,10 +12,15 @@ import {
   changeModals,
 } from '../modals/modals';
 import { sessionStorageSet } from '../../utils/session-storage';
-import { VERSION } from '../../const';
+import { VERSION, USER_ROLE } from '../../const';
 import { ROUTES } from '../../routes';
 import useWatchStorage from '../../utils/hooks/use-watch-storage';
 import { useAuth } from '../contexts/auth';
+import { useSiteStatus } from '../contexts/site-status';
+import {
+  SiteLocked,
+  SiteLoading,
+} from '../site-locked';
 
 const Layout = (props: NLayout.IProps) => {
   const {
@@ -27,6 +32,28 @@ const Layout = (props: NLayout.IProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const auth = useAuth();
+  const site = useSiteStatus();
+
+  // `refresh` is stable (useCallback with no deps), so keying on the path is
+  // enough and avoids re-fetching on unrelated renders.
+  const { refresh: refreshSite } = site;
+  React.useEffect(() => {
+    refreshSite();
+  }, [location.pathname, refreshSite]);
+
+  const isAdmin =
+    auth.authed &&
+    (auth.role ?? USER_ROLE.USER) <=
+      USER_ROLE.ADMIN;
+
+  // The admin sign-in page is the only way out of a lockdown, so it has to
+  // render even when locked.
+  const isAdminLogin =
+    location.pathname === ROUTES.adminLogin;
+
+  // Admins see the site as if nothing happened.
+  const showLocked =
+    site.locked && !isAdmin && !isAdminLogin;
 
   const [hasRun, setHasRun] =
     React.useState<boolean>(false);
@@ -157,6 +184,15 @@ const Layout = (props: NLayout.IProps) => {
     auth.authed,
   ]);
 
+  // Wait for both the lock status and the session before deciding what to
+  // render. Knowing only one of them makes the wrong screen flash: unlocked
+  // first for a locked site, locked first for an admin.
+  if (!site.loaded || !auth.loaded)
+    return <SiteLoading />;
+
+  if (showLocked)
+    return <SiteLocked message={site.message} />;
+
   return (
     <LayoutStyle id="root-container">
       {allModals.map((modal, index) =>
@@ -180,7 +216,11 @@ const Layout = (props: NLayout.IProps) => {
               collapsing the header can never change this element's
               scroll geometry (which caused scroll-position jitter). */}
           <LayoutContentStyle id="content-scroller">
-            {children}
+            {/* Wrapper so every page grows to fill the viewport. Without it
+                short pages leave the footer floating mid-screen. */}
+            <LayoutPageStyle>
+              {children}
+            </LayoutPageStyle>
             {showFooter &&
             !isUnderage &&
             !isMaybeUnderage ? (
@@ -223,4 +263,16 @@ const LayoutContentStyle = styled.div`
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+`;
+
+// Grows to fill the space above the footer, so the footer is pinned to the
+// bottom of the viewport on short pages.
+const LayoutPageStyle = styled.div`
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+
+  > * {
+    flex-grow: 1;
+  }
 `;

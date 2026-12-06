@@ -26,6 +26,8 @@ import SafePlace from './safe-place';
 import ChangeEmail from './change-email';
 import Notifs from './notifs';
 import Community from './community';
+import Admin from './admin';
+import AdminLogin from './admin-login';
 
 export const PAGES: RouteProps[] = [
   {
@@ -225,6 +227,22 @@ export const PAGES: RouteProps[] = [
     element: (
       <Layout>
         <Community />
+      </Layout>
+    ),
+  },
+  {
+    path: ROUTES.admin,
+    element: (
+      <Layout>
+        <Admin />
+      </Layout>
+    ),
+  },
+  {
+    path: ROUTES.adminLogin,
+    element: (
+      <Layout>
+        <AdminLogin />
       </Layout>
     ),
   },

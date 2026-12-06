@@ -29,9 +29,13 @@ export const ROUTES = {
   changeEmail: '/change-email',
   notifs: '/notifs',
   community: '/community',
+  admin: '/admin',
+  adminLogin: '/admin/login',
 };
 
 export const API_ROUTES = {
+  siteStatus: `${API_URL}/site/status`,
+  adminLockdown: `${API_URL}/admin/lockdown`,
   // User
   getMe: `${API_URL}/user`,
   getUser: `${API_URL}/user/:id`,

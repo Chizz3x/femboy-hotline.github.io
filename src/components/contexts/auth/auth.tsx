@@ -11,6 +11,7 @@ const getAuthValue = (
 ): NAuthContext.IValue => {
   return {
     authed: false,
+    role: null,
     loaded: false,
     seed: 'init',
     ...override,
@@ -35,10 +36,11 @@ export const AuthProvider: React.FC<
   const [seed, setSeed] = useState(uuid());
 
   const setAuthData = async () => {
-    const isAuthed = await Auth.isAuthed();
+    const user = await Auth.currentUser();
     setValue(
       getAuthValue({
-        authed: isAuthed,
+        authed: !!user,
+        role: user?.role ?? null,
         loaded: true,
         seed: uuid(),
       }),
@@ -108,6 +110,8 @@ export namespace NAuthContext {
     /** The token is an HttpOnly cookie now, so it is never exposed here. */
     token?: null;
     authed: boolean;
+    /** Backend role value; null when signed out. */
+    role: number | null;
     loaded: boolean;
     seed: string;
   }

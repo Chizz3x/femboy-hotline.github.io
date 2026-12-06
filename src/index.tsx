@@ -9,6 +9,7 @@ import { HashRouter } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Index from './pages';
+import { signalSiteLocked } from './components/contexts/site-status';
 import {
   getApiErrorMessage,
   isExpectedApiError,
@@ -32,8 +33,21 @@ axios.defaults.withCredentials = true;
  *  - otherwise       → toast for non-GET requests only
  */
 axios.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // A locked site answers 503, but a handler could also report it in a body.
+    if (response?.data?.locked === true)
+      signalSiteLocked(response.data.message);
+    return response;
+  },
   (error) => {
+    const body = error?.response?.data;
+
+    // Lockdown beats any other handling: switch the UI immediately.
+    if (body?.locked === true) {
+      signalSiteLocked(body.message);
+      return Promise.reject(error);
+    }
+
     const status: number | undefined =
       error?.response?.status;
     const config = error?.config || {};

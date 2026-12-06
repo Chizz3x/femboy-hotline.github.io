@@ -14,9 +14,11 @@ import { Layout } from '../components/layout';
 import GlobalStyle from './style';
 import { GRECAPTCHA_ID } from '../const';
 import { AuthProvider } from '../components/contexts/auth';
+import { SiteStatusProvider } from '../components/contexts/site-status';
 import { getTheme } from './theme';
 import { PAGES } from './pages';
 import { store } from '../store/store';
+import uniqueIdManager from '../scripts/unique-id-manager';
 
 const Index = () => {
   const location = useLocation();
@@ -35,7 +37,9 @@ const Index = () => {
   //	React.useState(false);
 
   /// ** Scripts that have to run on every rerender */
-  // uniqueIdManager();
+  // Every request must carry this header, so it has to exist before the
+  // first one is sent.
+  uniqueIdManager();
 
   // React.useEffect(() => {
   //	if (location.search.startsWith('?/')) {
@@ -72,27 +76,29 @@ const Index = () => {
               toastClassName="toast-item"
               position="bottom-left"
             />
-            <AuthProvider>
-              <Routes>
-                {PAGES.map((page, index) => (
+            <SiteStatusProvider>
+              <AuthProvider>
+                <Routes>
+                  {PAGES.map((page, index) => (
+                    <Route
+                      key={index}
+                      {...page}
+                      path={`${page.path?.slice(
+                        1,
+                      )}`}
+                    />
+                  ))}
                   <Route
-                    key={index}
-                    {...page}
-                    path={`${page.path?.slice(
-                      1,
-                    )}`}
+                    path="/*"
+                    element={
+                      <Layout>
+                        <P404 />
+                      </Layout>
+                    }
                   />
-                ))}
-                <Route
-                  path="/*"
-                  element={
-                    <Layout>
-                      <P404 />
-                    </Layout>
-                  }
-                />
-              </Routes>
-            </AuthProvider>
+                </Routes>
+              </AuthProvider>
+            </SiteStatusProvider>
           </ThemeProviderStyled>
         </ThemeProvider>
       </GoogleReCaptchaProvider>

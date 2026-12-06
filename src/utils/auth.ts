@@ -31,8 +31,11 @@ export class Auth {
     }
   }
 
-  /** True if the cookie still maps to a live, unbanned, verified session. */
-  static async isAuthed() {
+  /**
+   * The caller's user document, or null when not signed in. Used where the
+   * role matters (the site-lock gate); `isAuthed` covers the boolean case.
+   */
+  static async currentUser() {
     try {
       const res = await axios.post(
         API_ROUTES.authenticate,
@@ -40,9 +43,11 @@ export class Auth {
         {
           headers: { uniqueId: getUniqueId() },
           withCredentials: true,
+          silent: true,
         },
       );
-      return !!res?.data?.data?.valid;
+      const data = res?.data?.data;
+      return data?.valid ? data.user : null;
     } catch (error: any) {
       // A 4xx just means "not logged in"; anything else is worth logging.
       if (
@@ -50,8 +55,13 @@ export class Auth {
         StatusCodes.UNAUTHORIZED
       )
         console.error(error);
-      return false;
+      return null;
     }
+  }
+
+  /** True if the cookie still maps to a live, unbanned, verified session. */
+  static async isAuthed() {
+    return !!(await Auth.currentUser());
   }
 
   static check() {
