@@ -10,7 +10,6 @@ import {
   useForm,
 } from 'react-hook-form';
 import styled from 'styled-components';
-import { Descendant } from 'slate';
 import useAxios from 'axios-hooks';
 import { toast } from 'react-toastify';
 import { StatusCodes } from 'http-status-codes';
@@ -19,7 +18,6 @@ import { handleError } from '../../utils/handle-error';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from './schema';
 import { InputMarkdown } from '../../components/inputs/markdown';
-import trimSlateValue from '../../utils/trim-slate-value';
 import { API_ROUTES, ROUTES } from '../../routes';
 import { Auth } from '../../utils/auth';
 import { getUniqueId } from '../../scripts/unique-id-manager';
@@ -49,7 +47,7 @@ const getDefaultForm =
   (): NForumPostNew.IForm => {
     return {
       title: '',
-      content: [],
+      content: '',
       public: true,
       anonymous: false,
     };
@@ -66,6 +64,7 @@ const ForumPostNew = () => {
       errors: formErrors,
     },
     setValue,
+    watch,
     control,
   } = useForm<NForumPostNew.IForm>({
     resolver: yupValidationResolver(schema()),
@@ -132,24 +131,14 @@ const ForumPostNew = () => {
               }}
             />
             <InputMarkdown
-              props={{
-                editable: true,
-                editableProps: {
-                  required: true,
-                  placeholder:
-                    'Your post content',
-                },
-                error:
-                  formErrors?.content?.message,
-                slateProps: {
-                  onValueChange: (value) => {
-                    setValue(
-                      'content',
-                      trimSlateValue(value) || [],
-                    );
-                  },
-                },
-              }}
+              value={watch('content') || ''}
+              onChange={(value) =>
+                setValue('content', value)
+              }
+              required
+              label="Content"
+              placeholder="Your post content"
+              error={formErrors?.content?.message}
             />
 
             <FormControlLabel
@@ -215,7 +204,7 @@ export default ForumPostNew;
 export namespace NForumPostNew {
   export interface IForm {
     title: string;
-    content: Descendant[];
+    content: string;
     public: boolean;
     anonymous: boolean;
   }

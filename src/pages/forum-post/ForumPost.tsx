@@ -17,7 +17,6 @@ import {
 } from '@mui/material';
 import axios from 'axios';
 import { StatusCodes } from 'http-status-codes';
-import { Descendant } from 'slate';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import {
@@ -30,8 +29,7 @@ import buildApiRoute from '../../utils/build-api-route';
 import { getUniqueId } from '../../scripts/unique-id-manager';
 import { Auth } from '../../utils/auth';
 import { InputMarkdown } from '../../components/inputs/markdown';
-import { CustomEditor } from '../../types/overrides/slate';
-import cleanSlateEditor from '../../utils/clean-slate-editor';
+import { Markdown } from '../../markdown/render';
 import buildRoute from '../../utils/build-route';
 import { Paginator } from '../../components/paginator';
 import {
@@ -41,7 +39,6 @@ import {
 import { changeModals } from '../../components/modals/modals';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schemaPostEdit from './schema-post-edit';
-import trimSlateValue from '../../utils/trim-slate-value';
 import { EditedTag } from '../../components/tags/edited-tag';
 import { InfoHover } from '../../components/info-hover';
 import schemaPostComment from './schema-post-comment';
@@ -124,10 +121,6 @@ const ForumPost = () => {
     getGuidePath(forumId || ''),
   );
 
-  const [commentEditor, setCommentEditor] =
-    React.useState<CustomEditor | null>(null);
-  const [postEditor, setPostEditor] =
-    React.useState<CustomEditor | null>(null);
   const [commentMap, setCommentMap] =
     React.useState<
       Record<
@@ -135,9 +128,6 @@ const ForumPost = () => {
         NCommentContainer.ICommentMapItem
       >
     >({});
-
-  const [slateKey, setSlateKey] =
-    React.useState(0);
 
   const [
     {
@@ -223,6 +213,7 @@ const ForumPost = () => {
       errors: formErrorsPostComment,
     },
     setValue: setValuePostComment,
+    watch: watchPostComment,
     reset: resetFormPostComment,
   } = useForm<NForumPost.IFormPostComment>({
     resolver: yupValidationResolver(
@@ -250,7 +241,6 @@ const ForumPost = () => {
         },
       );
 
-      cleanSlateEditor(commentEditor);
       resetFormPostComment();
 
       fetchComments();
@@ -410,6 +400,7 @@ const ForumPost = () => {
       errors: formErrorsPostEdit,
     },
     setValue: setValuePostEdit,
+    watch: watchPostEdit,
     reset: resetFormPostEdit,
   } = useForm<NForumPost.IFormPostEdit>({
     resolver: yupValidationResolver(
@@ -460,8 +451,6 @@ const ForumPost = () => {
 
   const endPostEdit = () => {
     setEditingPost(false);
-    if (postEditor)
-      postEditor.children = forum?.content;
   };
 
   const votePostHandler = async (
@@ -515,10 +504,6 @@ const ForumPost = () => {
       console.error(err);
     }
   };
-
-  React.useEffect(() => {
-    setSlateKey(Math.random());
-  }, [forum]);
 
   React.useEffect(() => {
     fetchComments();
@@ -636,24 +621,25 @@ const ForumPost = () => {
             )}
           </div>
           <div className="post-content">
-            <InputMarkdown
-              key={slateKey}
-              props={{
-                editable: editingPost,
-                slateProps: {
-                  initialValue:
-                    forum?.content || [],
-                  onValueChange: (value) => {
-                    setValuePostEdit(
-                      'content',
-                      trimSlateValue(value) || [],
-                    );
-                  },
-                },
-                getEditor: (edtr) =>
-                  setPostEditor(edtr),
-              }}
-            />
+            {editingPost ? (
+              <InputMarkdown
+                value={
+                  watchPostEdit('content') || ''
+                }
+                onChange={(v) =>
+                  setValuePostEdit('content', v)
+                }
+                error={
+                  formErrorsPostEdit?.content
+                    ?.message
+                }
+              />
+            ) : (
+              <Markdown
+                editor={false}
+                content={forum?.content || ''}
+              />
+            )}
           </div>
           {editingPost ? (
             <div className="post-edit-buttons">
@@ -801,31 +787,24 @@ const ForumPost = () => {
                   onSubmit={onSubmitPostComment}
                 >
                   <InputMarkdown
-                    props={{
-                      editable: true,
-                      editableProps: {
-                        required: true,
-                        placeholder:
-                          'Your comment',
-                      },
-                      error:
-                        formErrorsPostComment
-                          ?.content?.message,
-                      slateProps: {
-                        onValueChange: (
-                          value,
-                        ) => {
-                          setValuePostComment(
-                            'content',
-                            trimSlateValue(
-                              value,
-                            ) || [],
-                          );
-                        },
-                      },
-                      getEditor: (edtr) =>
-                        setCommentEditor(edtr),
-                    }}
+                    value={
+                      watchPostComment(
+                        'content',
+                      ) || ''
+                    }
+                    onChange={(v) =>
+                      setValuePostComment(
+                        'content',
+                        v,
+                      )
+                    }
+                    required
+                    label="Comment"
+                    placeholder="Your comment"
+                    error={
+                      formErrorsPostComment
+                        ?.content?.message
+                    }
                   />
                   <div className="comment-new-options">
                     <div className="comment-new-options-left">
@@ -936,11 +915,11 @@ export namespace NForumPost {
 
   export interface IFormPostEdit {
     title: string;
-    content: Descendant[];
+    content: string;
   }
 
   export interface IFormPostComment {
-    content: Descendant[];
+    content: string;
     anonymous: boolean;
   }
 }
@@ -1030,6 +1009,46 @@ const ForumPostStyle = styled.div`
 
   .post-content {
     margin-bottom: 20px;
+  }
+
+  /* Shared rendered-markdown styling. */
+  .post-content,
+  .comment-content {
+    code {
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: ${({ theme }) =>
+        theme?.palette?.action?.hover ??
+        'rgba(255,255,255,0.08)'};
+    }
+    .md-spoiler {
+      background: ${({ theme }) =>
+        theme?.palette?.background?.paper ??
+        '#333'};
+      color: transparent;
+      cursor: pointer;
+      &:hover,
+      &:focus {
+        color: inherit;
+      }
+    }
+    .md-link {
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .md-code-block {
+      padding: 8px 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      background: ${({ theme }) =>
+        theme?.palette?.background?.paper ??
+        '#333'};
+    }
+    .md-subtext {
+      opacity: 0.6;
+      font-size: 0.9em;
+    }
   }
 
   .post-user-options {

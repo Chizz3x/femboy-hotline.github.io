@@ -7,9 +7,11 @@ export default () => {
   return yup.object<NCommentContainer.IFormPostReply>(
     {
       content: yup
-        .array()
+        .string()
         .label('Content')
+        .trim()
         .min(1, requiredMessage('Content'))
+        .max(1024)
         .required(),
       anonymous: yup
         .boolean()

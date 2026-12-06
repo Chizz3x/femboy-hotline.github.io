@@ -18,19 +18,18 @@ import {
 } from '@mui/icons-material';
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
-import { Descendant } from 'slate';
 import { handleError } from '../../../utils/handle-error';
 import dayjs from '../../../utils/dayjs';
 import {
   NForumPost,
   perPage,
 } from '../ForumPost';
-import { CustomEditor } from '../../../types/overrides/slate';
 import buildApiRoute from '../../../utils/build-api-route';
 import { API_ROUTES } from '../../../routes';
 import { Auth } from '../../../utils/auth';
 import { getUniqueId } from '../../../scripts/unique-id-manager';
 import { InputMarkdown } from '../../../components/inputs/markdown';
+import { Markdown } from '../../../markdown/render';
 import classes from '../../../utils/classes';
 import { DeletedTag } from '../../../components/tags/deleted-tag';
 import { AnonymousTag } from '../../../components/tags/anonymous-tag';
@@ -39,7 +38,6 @@ import { YouTag } from '../../../components/tags/you-tag';
 import schemaPostReply from '../schema-post-reply';
 import yupValidationResolver from '../../../utils/yupValidationResolver';
 import { InfoHover } from '../../../components/info-hover';
-import trimSlateValue from '../../../utils/trim-slate-value';
 import getUserPicture from '../../../utils/get-user-picture';
 import { USER_ROLE } from '../../../const';
 import IconFemboyhotline from '../../../components/icons/icon-femboyhotline';
@@ -63,14 +61,8 @@ const CommentsContainer = (
     deleteComment,
   } = props;
 
-  const [replyEditor, setReplyEditor] =
-    React.useState<CustomEditor | null>(null);
-  const [commentEditKey, setCommentEditKey] =
-    React.useState<number>(Math.random());
-  const [
-    commentEditEditor,
-    setCommentEditEditor,
-  ] = React.useState<CustomEditor | null>(null);
+  const [commentEditValue, setCommentEditValue] =
+    React.useState<string>('');
   const [replying, setReplying] = React.useState<
     any | null
   >(null);
@@ -84,6 +76,7 @@ const CommentsContainer = (
       isSubmitting: isFormSubmittingPostReply,
     },
     setValue: setValuePostReply,
+    watch: watchPostReply,
     reset: resetFormPostReply,
   } = useForm<NCommentContainer.IFormPostReply>({
     resolver: yupValidationResolver(
@@ -156,11 +149,14 @@ const CommentsContainer = (
   };
 
   const endReply = () => {
-    setReplyEditor(null);
     setReplying(null);
   };
 
   const startEditing = (id: string) => {
+    setCommentEditValue(
+      comments?.find((c: any) => c?._id === id)
+        ?.content || '',
+    );
     setEditingId(id);
   };
 
@@ -192,7 +188,7 @@ const CommentsContainer = (
           },
         ),
         {
-          content: commentEditEditor?.children,
+          content: commentEditValue,
         },
         {
           headers: {
@@ -215,30 +211,25 @@ const CommentsContainer = (
           type: 'success',
         });
       } else {
-        if (commentEditEditor)
-          commentEditEditor.children =
-            comments?.find(
-              (c: any) => c?._id === id,
-            )?.content;
+        setCommentEditValue(
+          comments?.find(
+            (c: any) => c?._id === id,
+          )?.content || '',
+        );
         toast('Failed to edit post', {
           type: 'error',
         });
       }
     } catch (err) {
-      if (commentEditEditor)
-        commentEditEditor.children =
-          comments?.find(
-            (c: any) => c?._id === id,
-          )?.content;
+      setCommentEditValue(
+        comments?.find((c: any) => c?._id === id)
+          ?.content || '',
+      );
       toast('Failed to edit post', {
         type: 'error',
       });
     }
   };
-
-  React.useEffect(() => {
-    setCommentEditKey(Math.random());
-  }, [commentEditEditor?.children, comments]);
 
   return (
     <CommentsContainerStyle
@@ -327,25 +318,19 @@ const CommentsContainer = (
                         />
                       ) : null}
                     </div>
-                    <InputMarkdown
-                      key={commentEditKey}
-                      props={{
-                        editable:
-                          editingId === m._id,
-                        slateProps: {
-                          initialValue:
-                            m?.content || [],
-                        },
-                        getEditor:
-                          editingId === m._id
-                            ? (edtr) => {
-                                setCommentEditEditor(
-                                  edtr,
-                                );
-                              }
-                            : undefined,
-                      }}
-                    />
+                    {editingId === m._id ? (
+                      <InputMarkdown
+                        value={commentEditValue}
+                        onChange={
+                          setCommentEditValue
+                        }
+                      />
+                    ) : (
+                      <Markdown
+                        editor={false}
+                        content={m?.content || ''}
+                      />
+                    )}
                   </>
                 )}
               </div>
@@ -446,28 +431,19 @@ const CommentsContainer = (
                   onSubmit={onSubmitPostReply}
                 >
                   <InputMarkdown
-                    className="comment-item-reply-input"
-                    props={{
-                      editable: true,
-                      editableProps: {
-                        required: true,
-                        placeholder: 'Your reply',
-                      },
-                      slateProps: {
-                        onValueChange: (
-                          value,
-                        ) => {
-                          setValuePostReply(
-                            'content',
-                            trimSlateValue(
-                              value,
-                            ) || [],
-                          );
-                        },
-                      },
-                      getEditor: (edtr) =>
-                        setReplyEditor(edtr),
-                    }}
+                    value={
+                      watchPostReply('content') ||
+                      ''
+                    }
+                    onChange={(v) =>
+                      setValuePostReply(
+                        'content',
+                        v,
+                      )
+                    }
+                    required
+                    label="Reply"
+                    placeholder="Your reply"
                   />
                   <FormControlLabel
                     className="checkbox"
@@ -582,7 +558,7 @@ export namespace NCommentContainer {
   }
 
   export interface IFormPostReply {
-    content: Descendant[];
+    content: string;
     anonymous: boolean;
   }
 }

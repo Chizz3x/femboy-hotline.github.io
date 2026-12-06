@@ -13,6 +13,7 @@ import * as ModalBanUser from './ban-user';
 import * as ModalUnbanUser from './unban-user';
 import * as ModalDeletePostAdmin from './admin/delete-post-admin';
 import * as ModalUploadBanner from './upload-banner';
+import * as ModalOpenLink from './open-link';
 
 export const modals = [
   ModalSwitchingDomains,
@@ -29,6 +30,7 @@ export const modals = [
   ModalUnbanUser,
   ModalDeletePostAdmin,
   ModalUploadBanner,
+  ModalOpenLink,
 ];
 
 export const changeModals = <

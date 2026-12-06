@@ -10,9 +10,11 @@ export default () => {
       .max(64)
       .required(),
     content: yup
-      .array()
+      .string()
       .label('Content')
+      .trim()
       .min(1, requiredMessage('Content'))
+      .max(2048)
       .required(),
     public: yup
       .boolean()
