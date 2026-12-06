@@ -10,6 +10,9 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import Index from './pages';
 import { signalSiteLocked } from './components/contexts/site-status';
+import uniqueIdManager, {
+  getUniqueId,
+} from './scripts/unique-id-manager';
 import {
   getApiErrorMessage,
   isExpectedApiError,
@@ -19,6 +22,14 @@ import {
 // cookies for it to reach the server. Doing it globally means no call site can
 // forget it.
 axios.defaults.withCredentials = true;
+
+// Every request carries the device id. Issuing it here keeps the
+// CSRF binding intact whatever renders first, so no call site can forget it.
+uniqueIdManager();
+axios.interceptors.request.use((config) => {
+  config.headers.set('uniqueId', getUniqueId());
+  return config;
+});
 
 /**
  * Toast policy.

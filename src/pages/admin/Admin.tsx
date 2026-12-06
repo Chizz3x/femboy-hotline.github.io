@@ -4,11 +4,10 @@ import {
   ListItemButton,
   ListItemText,
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../routes';
 import { USER_ROLE } from '../../const';
 import { useAuth } from '../../components/contexts/auth';
 import { AdminShellStyle } from './style';
+import P404 from '../404';
 import DashboardTab from './DashboardTab';
 import SettingsTab from './SettingsTab';
 
@@ -22,7 +21,6 @@ type TabKey = (typeof TABS)[number]['key'];
 /** Shell for admin tools; add a tab to TABS and a branch in the switch. */
 const Admin = () => {
   const auth = useAuth();
-  const navigate = useNavigate();
   const [tab, setTab] =
     React.useState<TabKey>('dashboard');
 
@@ -31,13 +29,11 @@ const Admin = () => {
     (auth.role ?? USER_ROLE.USER) <=
       USER_ROLE.ADMIN;
 
-  React.useEffect(() => {
-    // Not an admin (or not signed in yet): the page is meaningless.
-    if (auth.loaded && !isAdmin)
-      navigate(ROUTES.home);
-  }, [auth.loaded, isAdmin, navigate]);
+  // Non-admins get the plain 404 page: the route should look like it does not
+  // exist rather than announcing that an admin area is here.
+  if (auth.loaded && !isAdmin) return <P404 />;
 
-  if (!auth.loaded || !isAdmin) return null;
+  if (!auth.loaded) return null;
 
   return (
     <AdminShellStyle>

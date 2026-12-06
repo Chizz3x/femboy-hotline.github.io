@@ -27,6 +27,9 @@ const Layout = (props: NLayout.IProps) => {
     children = null,
     showHeader = true,
     showFooter = true,
+    // The 404 page sets this: a URL that does not exist should say exactly
+    // that, never that the site is locked.
+    bypassLock = false,
   } = props;
 
   const navigate = useNavigate();
@@ -47,13 +50,19 @@ const Layout = (props: NLayout.IProps) => {
       USER_ROLE.ADMIN;
 
   // The admin sign-in page is the only way out of a lockdown, so it has to
-  // render even when locked.
-  const isAdminLogin =
-    location.pathname === ROUTES.adminLogin;
+  // render even when locked. `/admin` renders too, so a non-admin gets its
+  // 404 instead of the lockdown screen.
+  const isAdminArea =
+    location.pathname === ROUTES.adminLogin ||
+    location.pathname === ROUTES.admin;
 
-  // Admins see the site as if nothing happened.
+  // Admins see the site as if nothing happened; so does a 404 page, which
+  // must never be replaced by the lockdown message.
   const showLocked =
-    site.locked && !isAdmin && !isAdminLogin;
+    site.locked &&
+    !isAdmin &&
+    !isAdminArea &&
+    !bypassLock;
 
   const [hasRun, setHasRun] =
     React.useState<boolean>(false);
@@ -241,6 +250,8 @@ export namespace NLayout {
     padding?: boolean;
     showHeader?: boolean;
     showFooter?: boolean;
+    /** Skip the lockdown gate entirely (used by the 404 page). */
+    bypassLock?: boolean;
   }
 }
 

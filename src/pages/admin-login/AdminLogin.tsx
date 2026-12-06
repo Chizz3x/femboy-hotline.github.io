@@ -14,6 +14,8 @@ import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from '../login/schema';
 import { NLogin } from '../login/Login';
 import { handleError } from '../../utils/handle-error';
+import { useDispatch } from '../../store/store';
+import { fetchUser } from '../../store/slices/user';
 
 /**
  * Admin-only sign-in. Reachable while the site is locked, which is what makes
@@ -26,6 +28,7 @@ const AdminLogin = () => {
   const { refresh: refreshSite } =
     useSiteStatus();
   const auth = useAuth();
+  const dispatch = useDispatch();
 
   const {
     register,
@@ -57,7 +60,12 @@ const AdminLogin = () => {
           },
         );
 
-        await Auth.check();
+        // Token is an HttpOnly cookie; re-read the session and load the user
+        // before navigating, or the admin page renders with stale state.
+        await Auth.isAuthed();
+        dispatch(fetchUser());
+        Auth.check();
+
         await refreshSite();
         navigate(ROUTES.admin);
       } catch (error) {

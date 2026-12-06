@@ -1,25 +1,41 @@
 import { v4 as uuid } from 'uuid';
 import { localStorageSet } from '../utils/local-storage';
 
-const uniqueIdManager = () => {
-  if (!localStorage) return;
+// Used when localStorage is unavailable (private mode, blocked storage), so a
+// user still gets an id for this session instead of an empty header.
+let fallbackId = '';
 
-  if (!localStorage.getItem('uniqueId')) {
-    const uid = uuid();
-    localStorageSet('uniqueId', uid);
+const readStored = () => {
+  try {
+    return localStorage.getItem('uniqueId') || '';
+  } catch {
+    return '';
   }
 };
 
-const getUniqueId = () => {
-  if (!localStorage) return '';
+const uniqueIdManager = () => {
+  if (readStored()) return;
+  if (fallbackId) return;
 
-  let uid = localStorage.getItem('uniqueId');
-  if (!uid) {
-    uniqueIdManager();
-    uid = localStorage.getItem('uniqueId');
+  const uid = uuid();
+
+  try {
+    localStorageSet('uniqueId', uid);
+  } catch {
+    // handled below
   }
 
-  return uid || '';
+  // Never leave the session without an id, even if storage silently ate it.
+  if (!readStored()) fallbackId = uid;
+};
+
+const getUniqueId = () => {
+  const stored = readStored();
+  if (stored) return stored;
+
+  if (!fallbackId) uniqueIdManager();
+
+  return fallbackId || readStored();
 };
 
 export default uniqueIdManager;

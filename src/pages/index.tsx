@@ -91,7 +91,7 @@ const Index = () => {
                   <Route
                     path="/*"
                     element={
-                      <Layout>
+                      <Layout bypassLock>
                         <P404 />
                       </Layout>
                     }
