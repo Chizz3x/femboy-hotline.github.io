@@ -1,17 +1,29 @@
 import {
+  alpha,
   createTheme,
   PaletteMode,
   PaletteOptions,
+  Theme,
 } from '@mui/material';
 
 const baseTheme = createTheme();
 
-const customColorsDark: PaletteOptions = {
+// Semantic colours tuned to sit next to the pink primary. MUI's defaults
+// (#f44336 red, #4caf50 green) clash with the rest of the palette.
+const SEMANTIC_COLORS: PaletteOptions = {
   inputBorder: { main: '#9F9F9F' },
+  success: { main: '#8bd450' },
+  warning: { main: '#f5b83d' },
+  error: { main: '#ff5a67' },
+  info: { main: '#5fd0f3' },
+};
+
+const customColorsDark: PaletteOptions = {
+  ...SEMANTIC_COLORS,
 };
 
 const customColorsLight: PaletteOptions = {
-  inputBorder: { main: '#9F9F9F' },
+  ...SEMANTIC_COLORS,
 };
 
 const augmentedCustomColorsDark =
@@ -91,6 +103,62 @@ export const getTheme = (mode: PaletteMode) => {
       MuiTooltip: {
         defaultProps: {
           disableInteractive: true,
+        },
+      },
+      // Text buttons tinted by their palette colour. Keeps the flat look the
+      // app already uses while making hover/active states legible for every
+      // colour variant (primary, error, warning, success, info).
+      MuiButton: {
+        styleOverrides: {
+          root: ({
+            ownerState,
+            theme: t,
+          }: {
+            ownerState: {
+              color?: string;
+              variant?: string;
+            };
+            theme: Theme;
+          }) => {
+            // Contained buttons already have a filled background; tinting
+            // their text would make them unreadable.
+            if (
+              ownerState.variant === 'contained'
+            )
+              return {};
+
+            const key =
+              ownerState.color ?? 'primary';
+            const palette =
+              key === 'inherit' ||
+              key === 'default'
+                ? null
+                : (t.palette as any)[key];
+            if (!palette?.main) return {};
+
+            // `&&` keeps the text colour above MUI's generated variant rules
+            // and above the global `button:hover` rule, which would otherwise
+            // repaint every button pink on hover.
+            return {
+              '&&': { color: palette.main },
+              '&&:hover': {
+                color: palette.main,
+                backgroundColor: alpha(
+                  palette.main,
+                  0.12,
+                ),
+              },
+              '&:active': {
+                backgroundColor: alpha(
+                  palette.main,
+                  0.2,
+                ),
+              },
+              '&&.Mui-disabled': {
+                color: alpha(palette.main, 0.4),
+              },
+            };
+          },
         },
       },
       MuiInputLabel: {

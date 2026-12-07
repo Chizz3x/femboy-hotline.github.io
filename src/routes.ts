@@ -44,6 +44,7 @@ export const API_ROUTES = {
   verify: `${API_URL}/user/verify`,
   authenticate: `${API_URL}/auth/native/user`,
   logout: `${API_URL}/user/logout`,
+  deleteAccount: `${API_URL}/user/delete-account`,
   resendVerification: `${API_URL}/user/resend-verification`,
   forgotPassword: `${API_URL}/user/forgot-password`,
   resetPassword: `${API_URL}/user/reset-password`,

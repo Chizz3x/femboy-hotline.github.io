@@ -5,6 +5,7 @@ import {
   FormControlLabel,
   Skeleton,
   Switch,
+  Tooltip,
 } from '@mui/material';
 import useAxios from 'axios-hooks';
 import { toast } from 'react-toastify';
@@ -92,6 +93,9 @@ const UserCardSection = (
 
   const isPublic = !!card?.public;
 
+  // A card with no bio renders as an empty tile in the public listing.
+  const canPublish = !!card?.bio?.trim();
+
   // Draft copy used while editing inside the card itself.
   const [draft, setDraft] =
     React.useState<any>(null);
@@ -156,6 +160,7 @@ const UserCardSection = (
     }
 
     try {
+      const wasPublic = isPublic;
       const resp = await saveCard({
         data: {
           bio: draft?.bio || '',
@@ -163,7 +168,13 @@ const UserCardSection = (
         },
       });
       applyCardResponse(resp);
-      toast('Card saved', { type: 'success' });
+      // The API unpublishes a card saved without a bio.
+      toast(
+        wasPublic && !draft?.bio?.trim()
+          ? 'Card saved and unpublished'
+          : 'Card saved',
+        { type: 'success' },
+      );
     } catch {
       toast('Failed to save card', {
         type: 'error',
@@ -175,10 +186,17 @@ const UserCardSection = (
 
   const onClear = async () => {
     try {
+      const wasPublic = isPublic;
       const resp = await clearCard({ data: {} });
       applyCardResponse(resp);
       setDraft(null);
-      toast('Card cleared', { type: 'success' });
+      // The API unpublishes a cleared card.
+      toast(
+        wasPublic
+          ? 'Card cleared and unpublished'
+          : 'Card cleared',
+        { type: 'success' },
+      );
     } catch {
       toast('Failed to clear card', {
         type: 'error',
@@ -195,19 +213,36 @@ const UserCardSection = (
         {loading ? (
           <CircularProgress size={18} />
         ) : error ? null : (
-          <FormControlLabel
-            className="publish-switch"
-            labelPlacement="start"
-            label={
-              isPublic ? 'Published' : 'Hidden'
+          <Tooltip
+            title={
+              canPublish
+                ? ''
+                : 'Add a bio before publishing your card'
             }
-            control={
-              <Switch
-                checked={isPublic}
-                onChange={onTogglePublish}
+            arrow
+          >
+            {/* Disabled controls swallow hover, so the span captures it. */}
+            <span className="publish-switch-slot">
+              <FormControlLabel
+                className="publish-switch"
+                labelPlacement="start"
+                label={
+                  isPublic
+                    ? 'Published'
+                    : 'Hidden'
+                }
+                control={
+                  <Switch
+                    checked={isPublic}
+                    onChange={onTogglePublish}
+                    disabled={
+                      !canPublish && !isPublic
+                    }
+                  />
+                }
               />
-            }
-          />
+            </span>
+          </Tooltip>
         )}
       </div>
 
@@ -283,8 +318,11 @@ const UserCardSectionStyle = styled.div`
       margin-bottom: 0;
     }
 
-    .publish-switch {
+    .publish-switch-slot {
       margin-left: auto;
+    }
+
+    .publish-switch {
       gap: 8px;
     }
   }

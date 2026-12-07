@@ -121,14 +121,18 @@ const UserInfo = (props: NUserInfo.IProps) => {
 
   const startEdit = () => {
     setEditMode(true);
-    const birthDate = dayjs(user.birthDate);
+    // dayjs(undefined) is "now", not an empty date, so only parse a real value.
+    const birthDate = user.birthDate
+      ? dayjs(user.birthDate)
+      : null;
     resetForm(
       getDefaultForm({
         gender: user.gender || '',
         nationality: user.nationality || '',
-        birthDate: birthDate.isValid()
-          ? birthDate
-          : null,
+        birthDate:
+          birthDate && birthDate.isValid()
+            ? birthDate
+            : null,
       }),
     );
   };

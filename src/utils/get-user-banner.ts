@@ -10,5 +10,7 @@ export default (user: any) => {
           name: `${user?._id}_${user?.banner_custom}`,
         },
       )
-    : `/img/banners/${user?.banner || '1.png'}`;
+    : `/img/banners/${
+        user?.banner || 'astolfo-1.png'
+      }`;
 };

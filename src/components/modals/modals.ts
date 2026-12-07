@@ -15,6 +15,7 @@ import * as ModalDeletePostAdmin from './admin/delete-post-admin';
 import * as ModalUploadBanner from './upload-banner';
 import * as ModalOpenLink from './open-link';
 import * as ModalConfirmLockdown from './confirm-lockdown';
+import * as ModalDeleteAccount from './delete-account';
 
 export const modals = [
   ModalSwitchingDomains,
@@ -33,6 +34,7 @@ export const modals = [
   ModalUploadBanner,
   ModalOpenLink,
   ModalConfirmLockdown,
+  ModalDeleteAccount,
 ];
 
 export const changeModals = <

@@ -221,6 +221,16 @@ const Modal = (
     closeModal();
   };
 
+  // Opens on top of this modal; closing the settings modal would unmount
+  // both, so the confirmation is keyed separately.
+  const openDeleteAccount = () => {
+    window.dispatchEvent(
+      changeModals({
+        ModalDeleteAccount: { open: true },
+      }),
+    );
+  };
+
   React.useEffect(() => {
     resetForm(
       getDefaultForm({
@@ -376,6 +386,12 @@ const Modal = (
               <div className="security-buttons">
                 <Button onClick={goResetPassword}>
                   Reset password
+                </Button>
+                <Button
+                  color="error"
+                  onClick={openDeleteAccount}
+                >
+                  Delete account
                 </Button>
               </div>
             </div>
