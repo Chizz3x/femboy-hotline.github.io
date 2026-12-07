@@ -43,6 +43,7 @@ import { EditedTag } from '../../components/tags/edited-tag';
 import { InfoHover } from '../../components/info-hover';
 import schemaPostComment from './schema-post-comment';
 import { AnonymousTag } from '../../components/tags/anonymous-tag';
+import { DeletedTag } from '../../components/tags/deleted-tag';
 import { YouTag } from '../../components/tags/you-tag';
 import {
   Guide,
@@ -515,9 +516,14 @@ const ForumPost = () => {
       <div className="post-container">
         <div className="post-author-container">
           <div className="post-author-left">
-            {forum?.anonymous ? (
+            {forum?.anonymous ||
+            forum?.author_is_deleted ? (
               <Avatar
-                alt="Anonymous"
+                alt={
+                  forum?.anonymous
+                    ? 'Anonymous'
+                    : 'Deleted'
+                }
                 src="/img/pictures/1.png"
               />
             ) : (
@@ -541,6 +547,10 @@ const ForumPost = () => {
               {forum?.anonymous ? (
                 <span>
                   <AnonymousTag />
+                </span>
+              ) : forum?.author_is_deleted ? (
+                <span>
+                  <DeletedTag />
                 </span>
               ) : (
                 <UserCard

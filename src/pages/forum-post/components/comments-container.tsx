@@ -245,9 +245,15 @@ const CommentsContainer = (
             className="comment-item"
           >
             <div className="comment-item-left">
-              {m?.anonymous || !m?.author ? (
+              {m?.anonymous ||
+              m?.author_is_deleted ||
+              !m?.author ? (
                 <Avatar
-                  alt="Anonymous"
+                  alt={
+                    m?.anonymous
+                      ? 'Anonymous'
+                      : 'Deleted'
+                  }
                   src="img/pictures/1.png"
                 />
               ) : (
@@ -272,6 +278,8 @@ const CommentsContainer = (
                 m?.author_is_banned ||
                 m?.anonymous ? (
                   <AnonymousTag />
+                ) : m?.author_is_deleted ? (
+                  <DeletedTag />
                 ) : (
                   <UserCard
                     RenderElement={

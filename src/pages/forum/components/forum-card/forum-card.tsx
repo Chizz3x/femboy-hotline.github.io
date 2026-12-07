@@ -24,6 +24,7 @@ import {
 } from '../../../../const';
 import { changeModals } from '../../../../components/modals/modals';
 import { AnonymousTag } from '../../../../components/tags/anonymous-tag';
+import { DeletedTag } from '../../../../components/tags/deleted-tag';
 import { YouTag } from '../../../../components/tags/you-tag';
 import { PrivateTag } from '../../../../components/tags/private-tag';
 import getUserPicture from '../../../../utils/get-user-picture';
@@ -75,11 +76,14 @@ const ForumAuthor = (
         alt={
           forum?.anonymous
             ? 'Anonymous'
+            : forum?.author_is_deleted
+            ? 'Deleted'
             : forum?.author?.username
         }
         sx={{ width: 24, height: 24 }}
         src={
-          forum?.anonymous
+          forum?.anonymous ||
+          forum?.author_is_deleted
             ? '/img/pictures/1.png'
             : getUserPicture(forum.author)
         }
@@ -89,6 +93,10 @@ const ForumAuthor = (
           {forum?.anonymous ? (
             <span className="forum-author-name">
               <AnonymousTag />
+            </span>
+          ) : forum?.author_is_deleted ? (
+            <span className="forum-author-name">
+              <DeletedTag />
             </span>
           ) : (
             <OverflowTooltip

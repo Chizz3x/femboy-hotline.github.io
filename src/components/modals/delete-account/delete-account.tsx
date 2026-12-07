@@ -64,7 +64,13 @@ const Modal = (
 
       dispatch(logout());
       Auth.check();
-      closeModal();
+      // The settings modal stays mounted underneath this one.
+      window.dispatchEvent(
+        changeModals({
+          [name]: null,
+          ModalUserSettings: null,
+        }),
+      );
       toast('Account deleted', {
         type: 'success',
       });

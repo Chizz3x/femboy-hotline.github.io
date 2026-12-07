@@ -127,10 +127,23 @@ export const getTheme = (mode: PaletteMode) => {
             )
               return {};
 
+            // `inherit` is the neutral variant: the button keeps whatever
+            // colour its own styles set (e.g. white header links) and only
+            // gets a subtle hover wash.
             const key =
               ownerState.color ?? 'primary';
+            if (key === 'inherit') {
+              return {
+                '&&:hover': {
+                  backgroundColor: alpha(
+                    t.palette.text.primary,
+                    0.08,
+                  ),
+                },
+              };
+            }
+
             const palette =
-              key === 'inherit' ||
               key === 'default'
                 ? null
                 : (t.palette as any)[key];

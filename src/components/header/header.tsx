@@ -245,6 +245,7 @@ const Header = () => {
                   ? 'active'
                   : '',
               ].join(' ')}
+              color="inherit"
               onClick={
                 link.fn ||
                 (() => {
@@ -515,6 +516,7 @@ const Header = () => {
                             ? 'active'
                             : '',
                         ].join(' ')}
+                        color="inherit"
                       >
                         {link.name}
                       </Button>
@@ -531,6 +533,7 @@ const Header = () => {
                           : '',
                       ].join(' ')}
                       onClick={link.fn}
+                      color="inherit"
                     >
                       {link.name}
                     </Button>
