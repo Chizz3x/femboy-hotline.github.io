@@ -36,6 +36,7 @@ export const ROUTES = {
 export const API_ROUTES = {
   siteStatus: `${API_URL}/site/status`,
   adminLockdown: `${API_URL}/admin/lockdown`,
+  adminRoleMock: `${API_URL}/admin/role-mock`,
   // User
   getMe: `${API_URL}/user`,
   getUser: `${API_URL}/user/:id`,

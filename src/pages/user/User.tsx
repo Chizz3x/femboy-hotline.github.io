@@ -210,13 +210,10 @@ const User = () => {
                 <UserBadges user={userViewed} />
               </div>
               {/* Connected socials: icon only, click copies, hover shows details. */}
-              {(userViewed?.discord &&
-                !userViewed?.discord?.hidden) ||
-              (userViewed?.telegram &&
-                !userViewed?.telegram?.hidden) ? (
+              {userViewed?.discord ||
+              userViewed?.telegram ? (
                 <div className="profile-socials">
-                  {userViewed?.discord &&
-                  !userViewed?.discord?.hidden ? (
+                  {userViewed?.discord ? (
                     <SocialIcon
                       platform="Discord"
                       handle={
@@ -226,9 +223,7 @@ const User = () => {
                       icon={<IconDiscord />}
                     />
                   ) : null}
-                  {userViewed?.telegram &&
-                  !userViewed?.telegram
-                    ?.hidden ? (
+                  {userViewed?.telegram ? (
                     <SocialIcon
                       platform="Telegram"
                       handle={

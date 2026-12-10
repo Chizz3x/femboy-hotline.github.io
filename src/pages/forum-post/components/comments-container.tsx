@@ -32,6 +32,7 @@ import { InputMarkdown } from '../../../components/inputs/markdown';
 import { Markdown } from '../../../markdown/render';
 import classes from '../../../utils/classes';
 import { DeletedTag } from '../../../components/tags/deleted-tag';
+import { BannedTag } from '../../../components/tags/banned-tag';
 import { AnonymousTag } from '../../../components/tags/anonymous-tag';
 import { EditedTag } from '../../../components/tags/edited-tag';
 import { YouTag } from '../../../components/tags/you-tag';
@@ -274,10 +275,12 @@ const CommentsContainer = (
             </div>
             <div className="comment-item-right">
               <div className="comment-item-author">
-                {m?.deleted_at ||
-                m?.author_is_banned ||
-                m?.anonymous ? (
+                {/* A removed comment still shows who wrote it; only the
+                    author's own state decides anonymity/deletion. */}
+                {m?.anonymous ? (
                   <AnonymousTag />
+                ) : m?.author_is_banned ? (
+                  <BannedTag />
                 ) : m?.author_is_deleted ? (
                   <DeletedTag />
                 ) : (
@@ -308,40 +311,49 @@ const CommentsContainer = (
                   <YouTag />
                 ) : null}
               </div>
-              <div className="comment-item-content">
-                {m?.deleted_at ||
-                m?.author_is_banned ? (
+              {m?.deleted_at ||
+              m?.author_is_banned ? (
+                <div className="comment-item-content">
                   <DeletedTag />
-                ) : (
-                  <>
+                </div>
+              ) : (
+                <>
+                  {m?.updated_at &&
+                  editingId !== m._id ? (
                     <div className="comment-item-tags">
-                      {m?.updated_at &&
-                      editingId !== m._id ? (
-                        <EditedTag
-                          tooltip={dayjs(
-                            m?.updated_at,
-                          ).format(
-                            'YYYY-MM-DD HH:mm',
-                          )}
-                        />
-                      ) : null}
+                      <EditedTag
+                        tooltip={dayjs(
+                          m?.updated_at,
+                        ).format(
+                          'YYYY-MM-DD HH:mm',
+                        )}
+                      />
                     </div>
+                  ) : null}
+                  <div className="comment-item-content">
                     {editingId === m._id ? (
                       <InputMarkdown
+                        autosize
+                        minLines={3}
+                        maxLines={10}
                         value={commentEditValue}
                         onChange={
                           setCommentEditValue
                         }
                       />
                     ) : (
-                      <Markdown
-                        editor={false}
-                        content={m?.content || ''}
-                      />
+                      <div className="comment-item-markdown comment-content">
+                        <Markdown
+                          editor={false}
+                          content={
+                            m?.content || ''
+                          }
+                        />
+                      </div>
                     )}
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
 
               {editingId === m?._id ? (
                 <div className="editing-comment-buttons">
@@ -452,6 +464,9 @@ const CommentsContainer = (
                     required
                     label="Reply"
                     placeholder="Your reply"
+                    autosize
+                    minLines={3}
+                    maxLines={10}
                   />
                   <FormControlLabel
                     className="checkbox"
@@ -588,18 +603,18 @@ const CommentsContainerStyle = styled.div`
       flex-direction: column;
       row-gap: 3px;
       width: 100%;
+      .comment-item-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 5px;
+        row-gap: 5px;
+        margin-bottom: 5px;
+      }
       .comment-item-content {
         margin-top: 5px;
-        display: flex;
-        .comment-item-tags {
-          margin-right: 5px;
-          display: flex;
-          flex-direction: column;
-          row-gap: 5px;
-        }
-        > .input-markdown {
-          flex-grow: 1;
-        }
+        /* A normal block, not flex: rendered paragraphs must stack. */
+        display: block;
       }
       .comment-item-author {
         display: flex;

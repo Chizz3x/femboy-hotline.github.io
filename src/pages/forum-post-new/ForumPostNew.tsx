@@ -138,6 +138,9 @@ const ForumPostNew = () => {
               required
               label="Content"
               placeholder="Your post content"
+              autosize
+              minLines={5}
+              maxLines={10}
               error={formErrors?.content?.message}
             />
 

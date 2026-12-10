@@ -4,11 +4,8 @@ import dayjs from 'dayjs';
 import { ButtonBase } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import useAxios from 'axios-hooks';
-import {
-  NOTIF_GOTO,
-  NOTIF_ICONS,
-  NOTIF_DATA,
-} from '../../../utils/notif-types';
+import { NOTIF_ICONS } from '../../../utils/notif-types';
+import { renderNotif } from '../../../utils/render-notif';
 import { API_ROUTES } from '../../../routes';
 import { getUniqueId } from '../../../scripts/unique-id-manager';
 import { Auth } from '../../../utils/auth';
@@ -53,20 +50,15 @@ const NotifCard = (props: NNotifCard.IProps) => {
     else navigate(to);
   };
 
-  const notifData = React.useMemo(() => {
-    return NOTIF_DATA[notif?.type];
-  }, [notif]);
+  const notifData = React.useMemo(
+    () => renderNotif(notif),
+    [notif],
+  );
 
   return (
     <NotifCardStyle
       {...rest}
-      onClick={() =>
-        goTo(
-          NOTIF_GOTO[
-            notif?.go_to || notifData?.goTo
-          ],
-        )
-      }
+      onClick={() => goTo(notifData.href)}
     >
       {!notif?.read ? (
         <div className="unread-dot" />

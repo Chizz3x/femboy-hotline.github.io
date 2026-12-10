@@ -25,8 +25,6 @@ import { CSSMediaSize } from '../../const';
 import { API_ROUTES, ROUTES } from '../../routes';
 import { getUniqueId } from '../../scripts/unique-id-manager';
 import { Auth } from '../../utils/auth';
-import { useDispatch } from '../../store/store';
-import { fetchUser } from '../../store/slices/user';
 import {
   Guide,
   NGuide,
@@ -73,8 +71,6 @@ const Login = () => {
     defaultValues: getDefaultForm(),
   });
 
-  const dispatch = useDispatch();
-
   const onSubmit = handleSubmit(
     async (values) => {
       try {
@@ -96,9 +92,8 @@ const Login = () => {
 
           resetForm(getDefaultForm());
 
-          // Token is an HttpOnly cookie; tell the in-memory state it exists.
-          await Auth.isAuthed();
-          dispatch(fetchUser());
+          // The cookie now exists. AuthProvider re-checks and mirrors the
+          // result into the store, so this is the only call needed.
           Auth.check();
 
           navigate(ROUTES.home);

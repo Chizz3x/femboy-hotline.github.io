@@ -51,6 +51,16 @@ export const userSlice = createSlice({
     logout: (state) => {
       state.user = null;
     },
+    // AuthProvider owns the session check; this mirrors its answer into the
+    // store so there is one source of truth for "who is signed in".
+    setUserSynced: (
+      state,
+      action: { payload: any | null },
+    ) => {
+      state.user = action.payload;
+      state.loading = false;
+      state.error = null;
+    },
   },
   // login and fetch user
   extraReducers: (builder) => {
@@ -72,10 +82,13 @@ export const userSlice = createSlice({
           state.error =
             action.error.message ??
             'Failed to load user';
-          state.user = null;
+          // A failed refresh must not sign the user out locally: the session
+          // is owned by AuthProvider, and only it may null the user. Doing it
+          // here is what let the header and the auth context disagree.
         },
       );
   },
 });
 
-export const { logout } = userSlice.actions;
+export const { logout, setUserSynced } =
+  userSlice.actions;

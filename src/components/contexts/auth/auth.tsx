@@ -5,6 +5,8 @@ import React, {
 } from 'react';
 import { v4 as uuid } from 'uuid';
 import { Auth } from '../../../utils/auth';
+import { useDispatch } from '../../../store/store';
+import { setUserSynced } from '../../../store/slices/user';
 
 const getAuthValue = (
   override?: Partial<NAuthContext.IValue>,
@@ -30,11 +32,15 @@ export const AuthProvider: React.FC<
 
   const checking = React.useRef(false);
 
+  const dispatch = useDispatch();
+
   // Anything that can change the session fires this: login, logout, password
   // reset, a redirect back from an OAuth flow. The token itself is an
   // HttpOnly cookie, so the only source of truth is asking the server.
   const [seed, setSeed] = useState(uuid());
 
+  // The single auth check. Its result is pushed into both the context and the
+  // store, so the two can never disagree about who is signed in.
   const setAuthData = async () => {
     const user = await Auth.currentUser();
     setValue(
@@ -45,6 +51,7 @@ export const AuthProvider: React.FC<
         seed: uuid(),
       }),
     );
+    dispatch(setUserSynced(user ?? null));
 
     checking.current = false;
   };

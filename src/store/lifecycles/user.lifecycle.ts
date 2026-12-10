@@ -1,30 +1,24 @@
 import { store } from '../store';
-import { Auth } from '../../utils/auth';
-import {
-  fetchUser,
-  logout,
-} from '../slices/user';
+import { logout } from '../slices/user';
 
-// The session token is an HttpOnly cookie, so there is nothing to read here to
-// decide "logged in". The cookie is sent with the request and the server
-// answers 401 if it is missing or dead.
+// AuthProvider is the single authority on the session: it asks the server and
+// mirrors the answer into this store. Nothing here may check auth on its own —
+// two independent checks is what let the header and the login redirect
+// disagree about whether the user was signed in.
 export default function userLifecycle() {
-  // Only fetch once something says this browser may have a session. For an
-  // anonymous visitor the request would 401 on every boot, which is noise.
-  const init = async () => {
-    if (await Auth.isAuthed())
-      store.dispatch(fetchUser());
-  };
-  init();
-
   window.addEventListener('storage', (e) => {
     // `uniqueId` is still in localStorage and still a cross-tab signal.
-    if (e.key === 'uniqueId') {
-      if (localStorage.getItem('uniqueId')) {
-        init();
-      } else {
-        store.dispatch(logout());
-      }
+    if (e.key !== 'uniqueId') return;
+
+    if (!localStorage.getItem('uniqueId')) {
+      store.dispatch(logout());
+      return;
     }
+
+    // This tab's device id changed, so its session no longer matches. Ask the
+    // authority again rather than issuing a competing request.
+    window.dispatchEvent(
+      new CustomEvent('checkAuth'),
+    );
   });
 }

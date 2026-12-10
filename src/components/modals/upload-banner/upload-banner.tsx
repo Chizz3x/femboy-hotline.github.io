@@ -26,6 +26,7 @@ import { CLOUDINARY_KEY } from '../../../const';
 import { useDispatch } from '../../../store/store';
 import { fetchUser } from '../../../store/slices/user';
 import { Auth } from '../../../utils/auth';
+import cloudinaryApi from '../../../utils/cloudinary-upload';
 
 const pages: NModalUploadBanner.IPage[] = [
   {
@@ -68,16 +69,25 @@ const Modal = (
     { manual: true, autoCancel: true },
   );
 
+  // Sent through a bare axios instance: the app's instance adds `uniqueId`
+  // and strips the multipart Content-Type, which loses the form boundary.
   const [
-    { loading: loadingUploadBanner },
-    uploadBanner,
-  ] = useAxios(
-    {
-      method: 'POST',
-      url: CLOUDINARY_API_ROUTES.upload,
-    },
-    { manual: true, autoCancel: true },
-  );
+    loadingUploadBanner,
+    setLoadingUploadBanner,
+  ] = React.useState(false);
+  const uploadBanner = async (
+    formData: FormData,
+  ) => {
+    setLoadingUploadBanner(true);
+    try {
+      return await cloudinaryApi.post(
+        CLOUDINARY_API_ROUTES.upload,
+        formData,
+      );
+    } finally {
+      setLoadingUploadBanner(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!file || !crop) return;
@@ -124,9 +134,7 @@ const Modal = (
         'upload_preset',
         uploadRequestData?.upload_preset,
       );
-      await uploadBanner({
-        data: formData,
-      });
+      await uploadBanner(formData);
 
       window.dispatchEvent(
         changeModals({

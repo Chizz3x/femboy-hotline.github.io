@@ -33,18 +33,13 @@ const CardItem = ({
   const author = card?.user;
 
   // Discord is the verified connection on the user doc, not card data.
-  // Respect the user's `hidden` flag.
   const discord =
-    author?.discord && !author?.discord?.hidden
-      ? author?.discord?.username || null
-      : null;
+    author?.discord?.username || null;
 
   const telegram =
-    author?.telegram && !author?.telegram?.hidden
-      ? author?.telegram?.username ||
-        author?.telegram?.first_name ||
-        null
-      : null;
+    author?.telegram?.username ||
+    author?.telegram?.first_name ||
+    null;
 
   // Detect whether the clamped bio actually overflows, so "Read more" only
   // appears when there is hidden content.

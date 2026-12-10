@@ -9,13 +9,12 @@ import { API_URL } from '../../const';
 import { getUniqueId } from '../../scripts/unique-id-manager';
 import { Auth } from '../../utils/auth';
 import { useAuth } from '../../components/contexts/auth';
+
 import { useSiteStatus } from '../../components/contexts/site-status';
 import yupValidationResolver from '../../utils/yupValidationResolver';
 import schema from '../login/schema';
 import { NLogin } from '../login/Login';
 import { handleError } from '../../utils/handle-error';
-import { useDispatch } from '../../store/store';
-import { fetchUser } from '../../store/slices/user';
 
 /**
  * Admin-only sign-in. Reachable while the site is locked, which is what makes
@@ -28,7 +27,6 @@ const AdminLogin = () => {
   const { refresh: refreshSite } =
     useSiteStatus();
   const auth = useAuth();
-  const dispatch = useDispatch();
 
   const {
     register,
@@ -60,10 +58,8 @@ const AdminLogin = () => {
           },
         );
 
-        // Token is an HttpOnly cookie; re-read the session and load the user
-        // before navigating, or the admin page renders with stale state.
-        await Auth.isAuthed();
-        dispatch(fetchUser());
+        // The cookie now exists. AuthProvider re-checks and mirrors the
+        // result into the store, so this is the only call needed.
         Auth.check();
 
         await refreshSite();

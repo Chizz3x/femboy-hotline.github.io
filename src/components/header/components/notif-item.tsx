@@ -6,18 +6,13 @@ import styled from 'styled-components';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import useAxios from 'axios-hooks';
-import {
-  NOTIF_GOTO,
-  NOTIF_ICONS,
-  NOTIF_DATA,
-} from '../../../utils/notif-types';
+import { NOTIF_ICONS } from '../../../utils/notif-types';
 import { API_ROUTES } from '../../../routes';
 import { getUniqueId } from '../../../scripts/unique-id-manager';
 import { Auth } from '../../../utils/auth';
 import { useDispatch } from '../../../store/store';
 import { fetchNotifications } from '../../../store/slices/notifs';
-import placeNotifData from '../../../utils/place-notif-data';
-import buildRoute from '../../../utils/build-route';
+import { renderNotif } from '../../../utils/render-notif';
 
 const NotifItem = (props: NNotifItem.IProps) => {
   const { notif, closeMenu, ...rest } = props;
@@ -25,15 +20,10 @@ const NotifItem = (props: NNotifItem.IProps) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const notifData = React.useMemo(() => {
-    return {
-      ...NOTIF_DATA[notif?.type],
-      message: placeNotifData(
-        NOTIF_DATA[notif?.type]?.message,
-        notif?.params,
-      ),
-    };
-  }, [notif]);
+  const notifData = React.useMemo(
+    () => renderNotif(notif),
+    [notif],
+  );
 
   const goTo = async (to?: string) => {
     // if (notif.read) return;
@@ -73,17 +63,7 @@ const NotifItem = (props: NNotifItem.IProps) => {
   return (
     <NotifItemStyle
       {...rest}
-      onClick={() =>
-        goTo(
-          buildRoute(
-            NOTIF_GOTO[
-              notif?.go_to || notifData?.goTo
-            ],
-            notif.params,
-            false,
-          ),
-        )
-      }
+      onClick={() => goTo(notifData.href)}
     >
       {!notif?.read ? (
         <div className="unread-dot" />

@@ -19,7 +19,45 @@ export const InputMarkdown = (
     error,
     required,
     label,
+    autosize = false,
+    minLines = 1,
+    maxLines,
   } = props;
+
+  // Measured pixel height of the rendered content. Only used when autosize
+  // is on; otherwise the editor keeps a fixed height from `lines`.
+  const [contentHeight, setContentHeight] =
+    React.useState<number | null>(null);
+
+  // The textarea is absolutely positioned, so its scrollHeight is its own
+  // box, not the content. The backdrop's inner div is the auto-height one.
+  const contentRef =
+    React.useRef<HTMLDivElement | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (!autosize) return;
+
+    const el = contentRef.current;
+    if (!el) return;
+
+    setContentHeight(el.offsetHeight);
+  }, [value, autosize]);
+
+  // Clamp to the line bounds. Without a max, the field grows as needed.
+  const minPx = autosize ? minLines * LINE_PX : 0;
+  const maxPx =
+    autosize && maxLines
+      ? maxLines * LINE_PX
+      : undefined;
+  const grown = Math.max(
+    contentHeight ?? 0,
+    minPx,
+  );
+  const editorHeight = !autosize
+    ? DEFAULT_HEIGHT
+    : maxPx
+    ? Math.min(grown, maxPx)
+    : grown;
 
   return (
     <InputMarkdownStyle>
@@ -36,22 +74,43 @@ export const InputMarkdown = (
         onChange={(e) => onChange(e.target.value)}
         InputProps={{
           inputComponent: BackdropInput as any,
-          inputProps: { value },
+          inputProps: {
+            value,
+            contentRef,
+            editorHeight,
+          },
         }}
       />
     </InputMarkdownStyle>
   );
 };
 
+// Measured from the rendered field: 16px font at line-height 1.5 = 24px.
+const LINE_PX = 24;
+// Fixed height when `autosize` is not requested (the editor's original box).
+const DEFAULT_HEIGHT = 240;
+
 // Rendered underneath the transparent textarea by MUI's InputBase.
 const BackdropInput = React.forwardRef(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  ({ value, onChange, ...rest }: any, _ref) => {
+  (
+    {
+      value,
+      onChange,
+      contentRef,
+      editorHeight,
+      ...rest
+    }: any,
+    _ref,
+  ) => {
     const backdropRef =
       React.useRef<HTMLDivElement | null>(null);
 
     return (
-      <div className="md-editor">
+      <div
+        className="md-editor"
+        style={{ height: editorHeight }}
+      >
         <div
           className="md-backdrop"
           aria-hidden="true"
@@ -59,7 +118,10 @@ const BackdropInput = React.forwardRef(
             backdropRef.current = el;
           }}
         >
-          <div className="md-backdrop-inner">
+          <div
+            className="md-backdrop-inner"
+            ref={contentRef}
+          >
             <Markdown editor content={value} />
           </div>
         </div>
@@ -83,12 +145,12 @@ const BackdropInput = React.forwardRef(
 // The textarea paints the text; the backdrop paints the styling. Both have to
 // share every metric that affects glyph position or the caret drifts.
 const InputMarkdownStyle = styled.div`
-  /* Fixed height with both layers scrolling together; the textarea's scroll
-     position is mirrored onto the backdrop in JS. */
+  /* Height is set inline from the measured content (5–10 lines). Past that
+     the textarea scrolls and its position is mirrored onto the backdrop. */
   .md-editor {
     position: relative;
     width: 100%;
-    height: 240px;
+    height: 100%;
   }
 
   .md-backdrop,
@@ -244,5 +306,11 @@ export namespace NInputMarkdown {
     error?: string;
     required?: boolean;
     label?: string;
+    /** Grow with the content instead of using a fixed height. */
+    autosize?: boolean;
+    /** Minimum lines when autosize is on. Defaults to 1. */
+    minLines?: number;
+    /** Cap in lines; beyond it the field scrolls. Unset means no cap. */
+    maxLines?: number;
   }
 }

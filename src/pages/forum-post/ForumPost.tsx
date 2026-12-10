@@ -633,6 +633,9 @@ const ForumPost = () => {
           <div className="post-content">
             {editingPost ? (
               <InputMarkdown
+                autosize
+                minLines={5}
+                maxLines={10}
                 value={
                   watchPostEdit('content') || ''
                 }
@@ -811,6 +814,9 @@ const ForumPost = () => {
                     required
                     label="Comment"
                     placeholder="Your comment"
+                    autosize
+                    minLines={5}
+                    maxLines={10}
                     error={
                       formErrorsPostComment
                         ?.content?.message
@@ -1024,6 +1030,26 @@ const ForumPostStyle = styled.div`
   /* Shared rendered-markdown styling. */
   .post-content,
   .comment-content {
+    /* The global reset zeroes heading/paragraph margins; rendered user
+       content needs them back or every block runs together. */
+    > p,
+    > h1,
+    > h2,
+    > h3,
+    > h4,
+    > h5,
+    > h6,
+    > blockquote,
+    > ul,
+    > ol,
+    > pre {
+      margin: 0 0 0.75em;
+    }
+
+    > *:last-child {
+      margin-bottom: 0;
+    }
+
     code {
       font-size: 0.9em;
       padding: 1px 5px;
